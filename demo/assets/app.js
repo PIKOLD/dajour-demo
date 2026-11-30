@@ -143,7 +143,7 @@ function snow(canvas, n = 70) {
 
 /* ---------- ИИ-администратор (демо-сценарии, ответы по настоящему прайсу) ---------- */
 /* адрес облачной функции ИИ-администратора (Yandex Cloud Functions). Пусто — чат отвечает заготовками */
-let AI_URL = window.DJ_AI_URL || '';
+let AI_URL = window.DJ_AI_URL || 'https://functions.yandexcloud.net/d4el2o6rl2u63kc7hs3g';
 try { AI_URL = AI_URL || localStorage.getItem('dj_ai') || ''; } catch (e) {}
 
 const BOT = (() => {
