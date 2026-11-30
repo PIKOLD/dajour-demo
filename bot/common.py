@@ -1,5 +1,5 @@
 """Общее: настройки из .env, HTTP без сторонних библиотек, данные салона."""
-import json, os, re, urllib.request, urllib.error, urllib.parse
+import http.client, json, os, re, socket, urllib.request, urllib.error, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -17,14 +17,35 @@ load_env()
 env = lambda k, d='': os.environ.get(k, d).strip()
 
 
+# Keep Telegram's hostname for certificate verification and SNI on both routes.
+class TelegramConnection(http.client.HTTPSConnection):
+    def connect(self):
+        self.sock = self._context.wrap_socket(
+            socket.create_connection(('149.154.167.220', self.port), self.timeout),
+            server_hostname=self.host,
+        )
+
+
+class TelegramRoute(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(TelegramConnection, req)
+
+
+telegram_alternate = urllib.request.build_opener(urllib.request.ProxyHandler({}), TelegramRoute())
+telegram_use_alternate = False
+
+
 def http(method, url, data=None, headers=None, timeout=40):
     """JSON-запрос. Возвращает (код, ответ-словарь)."""
     body = json.dumps(data).encode() if data is not None else None
     h = {'Content-Type': 'application/json', 'Accept': 'application/json'}
     h.update(headers or {})
     req = urllib.request.Request(url, data=body, headers=h, method=method)
+    global telegram_use_alternate
+    telegram = urllib.parse.urlsplit(url).hostname == 'api.telegram.org'
+    opener = telegram_alternate.open if telegram and telegram_use_alternate else urllib.request.urlopen
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with opener(req, timeout=timeout) as r:
             return r.status, json.loads(r.read().decode() or '{}')
     except urllib.error.HTTPError as e:
         try:
@@ -32,6 +53,8 @@ def http(method, url, data=None, headers=None, timeout=40):
         except Exception:
             return e.code, {}
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:   # обрыв сети, таймаут — не падаем
+        if telegram:
+            telegram_use_alternate = not telegram_use_alternate
         return 0, {'error': str(e)}
 
 

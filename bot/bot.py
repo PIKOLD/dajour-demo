@@ -347,7 +347,9 @@ def run_telegram():
     if not env('TELEGRAM_BOT_TOKEN'):
         sys.exit('Нет TELEGRAM_BOT_TOKEN в bot/.env — создайте бота у @BotFather и впишите токен.')
     global BOT_LINK
-    c, me = http('GET', f'{TG}/getMe')
+    c, me = http('GET', f'{TG}/getMe', timeout=6)
+    if c == 0:
+        c, me = http('GET', f'{TG}/getMe', timeout=8)
     if c == 200:
         BOT_LINK = 'https://t.me/' + me['result']['username']
     print(f'Бот запущен. YCLIENTS: {"демо" if yc.demo else "боевой"}, ИИ: {"YandexGPT" if brain.ai else "правила (нет ключа)"}')
