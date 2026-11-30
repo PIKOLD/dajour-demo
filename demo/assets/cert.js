@@ -72,7 +72,7 @@ const catName = k => (CATS.find(x => x[0] === k) || ['', ''])[1];
 const card = (d, val, svc, to) => `<div class="gcard${d.dark ? ' dark' : ''}${d.id === 'an2' || d.id === 'ny2' ? ' shim' : ''}" style="background:${d.bg}">${d.orn ? `<svg class="orn" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ORN[d.orn](d.oc || '#fff')}</svg>` : ''}<div class="shine"></div><div class="in"><div class="top"><img src="${IR}img/logo.png" alt=""><span>Подарочный<br>сертификат</span></div><div class="occ">${d.o}</div><div class="bot"><div class="val${svc ? ' svc' : ''}">${val}</div><div class="to">${to || ''}</div></div></div></div>`;
 
 /* ================= СОСТОЯНИЕ ================= */
-const STEPS = ['Дизайн', 'Номинал', 'Кому', 'Поздравление', 'Доставка', 'Проверка'];
+const STEPS = ['Дизайн', 'Номинал', 'Кому', 'Поздравление', 'Отправка', 'Проверка'];
 const st = { step: 0, max: 0, cat: 'all', idx: 0, d: 'ny1', mode: 'sum', sum: 5000, svc: new Map(), rel: '', ch: 'tg', when: 'now', qty: 1, back: false };
 const esc = s => s.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;');
 const design = () => D.find(x => x.id === st.d);
@@ -186,8 +186,7 @@ const GIFT = '<svg viewBox="0 0 24 24"><path d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 
 const CH = {
   tg: ['Telegram', 'получателю', IC.tg, '@username или телефон', ''], wa: ['WhatsApp', 'получателю', IC.wa, '+7 900 000-00-00', ''],
   sms: ['SMS', 'получателю', SMS, '+7 900 000-00-00', ''], mail: ['E-mail', 'получателю', MAIL, 'name@mail.ru', ''],
-  self: ['Себе', 'подарю лично', GIFT, '', 'PDF с сертификатом придёт вам — распечатайте или перешлите сами.'],
-  box: ['Конверт', 'в салоне', GIFT, '', 'Сертификат в фирменном конверте будет ждать на ресепшен: Осинская, 8, ежедневно 10:00–20:00.']
+  self: ['Себе', 'на свою почту', GIFT, 'Ваш e-mail', 'Электронную открытку можно переслать получателю.'],
 };
 $('#chans').innerHTML = Object.entries(CH).map(([k, c]) => `<button data-v="${k}"${k === st.ch ? ' class="on"' : ''}>${c[2]}<span>${c[0]}<small>${c[1]}</small></span></button>`).join('');
 $$('#chans button').forEach(b => b.onclick = () => { st.ch = b.dataset.v; $$('#chans button').forEach(x => x.classList.toggle('on', x === b)); chanUI(); render(); });
@@ -198,7 +197,6 @@ $('#dDate').min = new Date().toISOString().slice(0, 10); $('#dDate').value = new
 chanUI();
 function whenText() {
   if (st.ch === 'self') return 'вам, сразу после оплаты';
-  if (st.ch === 'box') return 'на ресепшен, сразу после оплаты';
   if (st.when === 'ny') return '1 января в 00:00';
   if (st.when === 'date') { const d = $('#dDate').value; return d ? new Date(d + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' в ' + $('#dTime').value : 'выберите дату'; }
   return 'сразу после оплаты';
@@ -218,7 +216,7 @@ function render() {
   $('#back').innerHTML = `<div class="in"><div class="l"><h5>Ключ от Дома D'ajour</h5><div class="no">№ ${num}</div><div class="msgt">${w ? '«' + esc(w) + '»' : 'Здесь появится ваше пожелание'}</div>${from ? `<div class="sig">— ${esc(from)}</div>` : ''}<div class="ft2">${v.list.length ? esc(v.list.map(x => x.n).join(' · ')) + '<br>' : ''}Запишитесь и назовите номер · Пермь, Осинская, 8</div></div><div class="r"><div class="qr">${QR}</div><small>Покажите на ресепшен</small></div></div>`;
   $('#svSum').textContent = v.svc ? (v.list.length ? `Выбрано: ${v.list.length} · ${rub(v.n)}` : 'Отметьте одну или несколько услуг') : '';
   const c = CH[st.ch];
-  $('#rev').innerHTML = [[0, 'Открытка', d.n], [1, v.svc ? 'Услуги' : 'Номинал', v.svc ? v.list.map(x => x.n).join(', ') || '—' : rub(v.n)], [2, 'Кому', (st.rel ? st.rel + (to ? ' · ' + to : '') : '—')], [3, 'Пожелание', w || '—'], [4, 'Доставка', (c[3] ? c[0] + ' · ' + ($('#contact').value || '—') : c[0] + ' · ' + c[1]) + ', ' + whenText()]].map(([i, a, b]) => `<div><dt>${a}</dt><dd>${esc(String(b))}</dd><button data-i="${i}">Изменить</button></div>`).join('');
+  $('#rev').innerHTML = [[0, 'Открытка', d.n], [1, v.svc ? 'Услуги' : 'Номинал', v.svc ? v.list.map(x => x.n).join(', ') || '—' : rub(v.n)], [2, 'Кому', (st.rel ? st.rel + (to ? ' · ' + to : '') : '—')], [3, 'Пожелание', w || '—'], [4, 'Отправка', (c[3] ? c[0] + ' · ' + ($('#contact').value || '—') : c[0] + ' · ' + c[1]) + ', ' + whenText()]].map(([i, a, b]) => `<div><dt>${a}</dt><dd>${esc(String(b))}</dd><button data-i="${i}">Изменить</button></div>`).join('');
   $$('#rev button').forEach(b => b.onclick = () => go(+b.dataset.i));
   $('#qn').textContent = st.qty; $('#tot').textContent = v.n ? rub(v.n * st.qty) : '—';
   if (st.step === 5) $('#next').textContent = 'Оплатить ' + rub(v.n * st.qty);

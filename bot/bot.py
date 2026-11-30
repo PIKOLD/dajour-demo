@@ -249,7 +249,7 @@ def on_cert(chat, d):
     to = esc(d.get('to') or ('себе' if d.get('rel') == 'Себе' else 'получателю'))
     wish, frm = esc(d.get('wish') or ''), esc(d.get('from') or '')
     phone = re.sub(r'[^\d+]', '', d.get('phone') or '') or st.get('last_phone', '')
-    how = 'пришлю сюда — перешлите получателю' if d.get('dlv') == 'chat' else 'заберёте в салоне в конверте'
+    how = 'электронная открытка придёт в этот чат'
     demo = '\n\n<i>Демо: оплата не подключена — администратор свяжется и пришлёт ссылку на оплату.</i>'
     send(chat, f'🎁 <b>Сертификат оформлен!</b>\n\nОткрытка «{esc(d.get("design", ""))}» · <b>{sum_}</b>\nДля: {to}' + (f'\n«{wish}»' if wish else '')
          + (f'\nОт: {frm}' if frm else '') + f'\n\nНомер: <code>{num}</code>\nВручение: {how}.{demo}', MENU)
@@ -352,10 +352,19 @@ def run_telegram():
         BOT_LINK = 'https://t.me/' + me['result']['username']
     print(f'Бот запущен. YCLIENTS: {"демо" if yc.demo else "боевой"}, ИИ: {"YandexGPT" if brain.ai else "правила (нет ключа)"}')
     off = 0
+    previous_code = None
     while True:
         code, r = http('GET', f'{TG}/getUpdates?timeout=25&offset={off}', timeout=35)
+        if code != previous_code:
+            previous_code = code
+            # Cloud console health signal contains no messages or credentials.
+            try:
+                with open('/dev/ttyS0', 'w') as serial:
+                    print(f'Dajour polling status: {code}', file=serial)
+            except OSError:
+                pass
         if code != 200:
-            print('Telegram:', code, r); time.sleep(3); continue
+            print('Telegram polling error:', code); time.sleep(3); continue
         for u in r.get('result', []):
             off = u['update_id'] + 1
             try:

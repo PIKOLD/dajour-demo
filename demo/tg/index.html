@@ -523,7 +523,7 @@ $$('#rels button').forEach(b => b.onclick = () => { G.rel = b.dataset.r; $$('#re
 function drawWish() { const w = [WISH[G.rel] || WISH[''], 'С праздником! Красоты, отдыха и вдохновения', 'Время для себя — лучший подарок']; $('#wishes').innerHTML = w.map(x => `<button>${x}</button>`).join(''); $$('#wishes button').forEach(b => b.onclick = () => { $('#gwish').value = b.textContent; tap(); }); }
 drawWish();
 ['#gto', '#gfrom', '#gnm', '#gph'].forEach(s => $(s).addEventListener('input', cta));
-$('#dlv').innerHTML = [['chat', 'Пришлите мне в чат — перешлю сам'], ['salon', 'Заберу в салоне в конверте']].map(([k, n]) => `<button data-k="${k}"${k === G.dlv ? ' class="on"' : ''}>${n}</button>`).join('');
+$('#dlv').innerHTML = [['chat', 'Пришлите мне в чат — перешлю сам']].map(([k, n]) => `<button data-k="${k}"${k === G.dlv ? ' class="on"' : ''}>${n}</button>`).join('');
 $$('#dlv button').forEach(b => b.onclick = () => { G.dlv = b.dataset.k; $$('#dlv button').forEach(x => x.classList.toggle('on', x === b)); tap(); });
 function openGiftSum() { const u = inTG && tg.initDataUnsafe && tg.initDataUnsafe.user; if (u && !$('#gnm').value) $('#gnm').value = u.first_name || ''; gcard($('#gc2')); go(22); }
 function submitGift() {
