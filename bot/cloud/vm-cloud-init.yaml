@@ -1,0 +1,41 @@
+#cloud-config
+# Бот «Дом D'ajour» на виртуальной машине Yandex Cloud.
+# Вставьте этот текст целиком в поле «Пользовательские данные» (user-data) при создании ВМ.
+# ВПИШИТЕ свои ключи в строки ниже (те же, что в bot/.env). Никому их не пересылайте.
+package_update: true
+packages: [git, python3]
+write_files:
+  - path: /opt/dajour.env
+    permissions: '0600'
+    content: |
+      TELEGRAM_BOT_TOKEN=ВПИШИТЕ
+      ADMIN_CHAT_ID=ВПИШИТЕ
+      YANDEX_API_KEY=ВПИШИТЕ
+      YANDEX_FOLDER_ID=ВПИШИТЕ
+      YANDEX_MODEL=aliceai-llm
+      YCLIENTS_PARTNER_TOKEN=
+      YCLIENTS_COMPANY_ID=
+      YCLIENTS_USER_TOKEN=
+  - path: /etc/systemd/system/dajour-bot.service
+    content: |
+      [Unit]
+      Description=Dajour Telegram bot
+      After=network-online.target
+      Wants=network-online.target
+      [Service]
+      WorkingDirectory=/opt/dajour/bot
+      ExecStart=/usr/bin/python3 bot.py
+      Environment=PYTHONUNBUFFERED=1
+      Restart=always
+      RestartSec=5
+      [Install]
+      WantedBy=multi-user.target
+  - path: /etc/cron.d/dajour-update
+    content: |
+      # каждые 10 минут подтягивать свежую версию бота и перезапускать, если что-то изменилось
+      */10 * * * * root cd /opt/dajour && git fetch -q origin main && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ] && git reset -q --hard origin/main && cp /opt/dajour.env bot/.env && systemctl restart dajour-bot
+runcmd:
+  - git clone --depth 50 https://github.com/PIKOLD/dajour-demo.git /opt/dajour
+  - cp /opt/dajour.env /opt/dajour/bot/.env
+  - systemctl daemon-reload
+  - systemctl enable --now dajour-bot
