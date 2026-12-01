@@ -274,21 +274,28 @@ body.t-svezh .cta button{color:#1e1a24;border:2px solid #1e1a24;box-shadow:4px 4
 body.t-svezh .done{background:rgba(255,247,239,.96)}
 body.t-svezh .done h3{color:#1e1a24}
 body.t-svezh .live{background:#fff;color:#1e1a24}
-/* Booking home */
+/* Booking and gift entry points */
 .app:has(.scr[data-s="0"].on){max-width:1080px}
-.welcome{display:grid;grid-template-columns:1.1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;margin:8px 0 20px}
-.welcome-copy{padding:clamp(20px,4vw,48px);align-self:center}
-.welcome h1{font:500 clamp(32px,4vw,54px)/1.02 var(--disp);margin:14px 0 10px}
-.welcome p{max-width:34ch;font-size:15px;line-height:1.45;margin:0 0 18px}
-.welcome img{width:100%;height:100%;min-height:180px;object-fit:cover}
-#book-online{display:inline-flex;align-items:center;justify-content:space-between;gap:18px;background:var(--cream);color:var(--ink);padding:13px 20px;border-radius:12px;text-decoration:none;font-weight:750}
-#cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;overflow:visible}
-#cats .arch{width:100%;min-width:0}
-#cats .ph{height:auto;aspect-ratio:1.4}
-#cats .arch span{font-size:20px}
-.quick button,.appearance summary{min-height:44px}
-.appearance{margin:22px 0;border-top:1px solid var(--line);padding:12px 0}.appearance summary{cursor:pointer;align-content:center}.themes{flex-wrap:wrap}
-@media(max-width:620px){.welcome{grid-template-columns:minmax(0,1fr) 29%;border-radius:18px}.welcome-copy{padding:16px 12px}.welcome h1{font-size:30px}.welcome p{font-size:13px}.welcome img{object-position:center}#book-online{padding:13px 12px;gap:8px}#cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}#cats .ph{aspect-ratio:1.25}}
+.app:has(.scr[data-s="0"].on) .prog{visibility:hidden}
+.actions-home{display:grid;grid-template-columns:1.18fr 1fr;gap:14px}
+.salon-action,.gift-action{position:relative;overflow:hidden;border-radius:22px;min-height:250px}
+.salon-action{display:grid;align-items:end;color:white;background:#322a25}
+.salon-action img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.salon-action>div{z-index:1;padding:26px;background:linear-gradient(transparent,#170f0de6)}
+.salon-action h1,.gift-action strong,.browse h2{font:500 clamp(30px,4vw,48px)/1.03 var(--disp);margin:12px 0 6px}
+#book-online,.gift-action b,.service-action button{display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;border-radius:10px;font-weight:700;text-decoration:none}
+#book-online{margin-top:12px;background:#fff9f0;color:#251c19}
+.gift-action{display:flex;align-items:flex-start;justify-content:flex-end;flex-direction:column;text-align:left;background:linear-gradient(115deg,#efd7ce,#f8eadd);color:#422622;padding:26px}
+.gift-action strong{font-size:clamp(27px,3vw,39px);max-width:72%;position:relative}.gift-action>span:not(.gift-art){font-size:14px;max-width:62%}
+.gift-action b{background:#532d38;color:white;margin-top:14px}
+.gift-art{position:absolute;width:32%;aspect-ratio:1.55;right:-3%;top:12%;transform:rotate(13deg);border:4px double #dcc49a;background:linear-gradient(140deg,#843e58,#451b33);box-shadow:0 9px 16px #532d3833;display:grid;place-items:center;color:#f4dabc;font:italic 24px Georgia}
+.browse{padding-top:28px}.browse h2{font-size:32px}.browse .srch{margin:14px 0 18px}.browse-layout{display:grid;grid-template-columns:minmax(180px,.85fr) 2fr;gap:30px}
+#directions{align-self:start;display:grid;gap:4px}#directions button{text-align:left;padding:12px;border-radius:9px;min-height:44px}
+#directions button[aria-pressed=true]{background:var(--cream);color:var(--ink)}.direction-picker{display:none}
+#results-title{margin:0 0 8px;font:500 23px var(--disp)}
+.price-row{border-bottom:1px solid var(--line)}.price-row summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:14px 0;min-height:52px}.price-row summary span{flex:1;min-width:0}.price-row small{display:block;color:var(--mut);margin-top:3px}.price-row summary b{font-size:14px}.price-row summary:after{content:'+'}.price-row[open] summary:after{content:'−'}.service-action button{background:var(--cream);color:var(--ink);margin-bottom:14px}
+.appearance{margin:20px 0;border-top:1px solid var(--line);padding:14px 0}.appearance summary{cursor:pointer}.themes{flex-wrap:wrap}
+@media(max-width:680px){.actions-home{grid-template-columns:1fr;gap:10px}.salon-action,.gift-action{min-height:0;border-radius:16px}.salon-action>div,.gift-action{padding:16px 18px}.salon-action h1{font-size:32px;margin:6px 0}.gift-action strong{font-size:25px;margin:0 0 6px}.gift-action b{margin-top:8px}.gift-art{right:0;top:23%;width:26%;font-size:18px}.browse-layout{display:block}#directions{display:none}.direction-picker{display:grid;gap:5px;font-size:13px;color:var(--mut);margin-bottom:16px}.direction-picker select{background:var(--card);color:var(--cream);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;font-size:16px;width:100%}.browse{padding-top:18px}.price-row summary{gap:7px}}
 </style>
 </head>
 <body>
@@ -297,16 +304,12 @@ body.t-svezh .live{background:#fff;color:#1e1a24}
     <img class="lg" src="../img/logo.png" alt="Дом D'ajour"><div class="prog" id="prog"><i></i><i></i><i></i><i></i></div><span class="stepname" id="sn"></span><button class="tbtn" id="tbtn" aria-label="Сменить стиль"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.2-4-7.7-9-7.7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7.3" r="1.3" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1.3" fill="currentColor"/></svg></button></div>
 
   <section class="scr on" data-s="0">
-    <div class="welcome"><div class="welcome-copy"><div class="live" id="live"><i></i><span></span></div><h1>Онлайн-запись<br>в Дом D’ajour</h1><p>Выберите услугу, мастера и удобное время в расписании салона.</p><a id="book-online" href="https://app.arnica.pro/booking/booking?orgid=44585#/main">Записаться онлайн <span aria-hidden="true">↗</span></a></div><img src="../img/in5.jpg" alt="Интерьер салона D’ajour"></div>
-    <label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><input id="q" placeholder="Найти: маникюр, окрашивание, массаж…" enterkeyhint="search"></label>
-    <div id="qres" style="margin-top:12px"></div>
-    <div id="home">
-      <div class="lbl">Каталог услуг</div>
-      <div class="rail" id="cats"></div>
-      <div class="lbl">Популярные услуги</div>
-      <div class="quick" id="quick"></div>
-      <button class="giftb" id="giftb"><span>🎁</span><div><b>Подарочный сертификат</b><small>Открытка, сумма и пожелание — за минуту</small></div></button>
+    <div class="actions-home">
+      <article class="salon-action"><img src="../img/in5.jpg" alt=""><div><div class="live" id="live"><i></i><span></span></div><h1>Дом D’ajour</h1><p>Пермь · Осинская, 8</p><a id="book-online" href="https://app.arnica.pro/booking/booking?orgid=44585#/main">Записаться онлайн ↗</a></div></article>
+      <button class="gift-action" id="giftb"><span class="gift-art" aria-hidden="true"><i>D’ajour</i></span><strong>Подарочный сертификат</strong><span>Электронная открытка с вашим пожеланием</span><b>Выбрать сертификат →</b></button>
     </div>
+    <section class="browse"><h2>Услуги и цены</h2><label class="srch"><input id="q" type="search" aria-label="Поиск по всем услугам" placeholder="Найти услугу, например маникюр"></label>
+    <div class="browse-layout"><nav id="directions" aria-label="Направления услуг"></nav><label class="direction-picker">Направление<select id="direction"></select></label><div><h3 id="results-title"></h3><div id="results"></div></div></div></section>
     <details class="appearance"><summary>Оформление приложения</summary><div class="themes" id="themes"></div></details>
   </section>
 
@@ -444,19 +447,40 @@ $('#bk').onclick = back; if (inTG) tg.BackButton.onClick(back);
   $('#live').classList.toggle('off', !open);
   $('#live span').textContent = open ? 'Открыто сейчас · до 20:00' : 'Сейчас закрыто · запись онлайн 24/7';
 })();
-$('#cats').innerHTML = CATS.map(c => `<button class="arch" data-c="${c}"><div class="ph"><img src="../img/${META[c][1]}.jpg" alt=""><b>${PM.includes(c) ? 'с мастером' : 'от ' + rub(catMin(c))}</b></div><span>${META[c][0]}</span><small>${SV.filter(s => s.cat === c).length} услуг</small></button>`).join('');
-$$('.arch').forEach(b => b.onclick = () => openCat(b.dataset.c));
-/* быстрая запись: первая услуга каждого направления (кроме перманента) */
-const QK = { 'Ногтевой сервис': /^маникюр$/i, 'Парикмахерские услуги': /стрижк/i, 'Макияж и причёски': /макияж/i, 'Ресницы и брови': /бров/i, 'Массаж': /массаж/i, 'Косметология': /чистк/i };
-const good = s => minPrice(s.price) > 0 && !/консульт|обработка|\+/i.test(s.name);
-$('#quick').innerHTML = CATS.filter(c => QK[c]).map(c => SV.find(s => s.cat === c && QK[c].test(s.name) && good(s)) || SV.filter(s => s.cat === c && good(s)).sort((a, b) => minPrice(a.price) - minPrice(b.price))[0]).filter(Boolean)
-  .map(s => `<button data-id="${s.id}"><img src="../img/${META[s.cat][1]}.jpg" alt="">${s.name.length > 22 ? s.name.slice(0, 21) + '…' : s.name} <em>${price(s.price)}</em></button>`).join('');
-$$('#quick button').forEach(b => b.onclick = () => pickSvc(+b.dataset.id));
-$('#q').oninput = e => {
-  const q = e.target.value.trim().toLowerCase(), r = q.length < 2 ? [] : SV.filter(s => (s.name + ' ' + s.cat).toLowerCase().includes(q)).slice(0, 10);
-  $('#qres').innerHTML = q.length < 2 ? '' : r.length ? r.map(svcRow).join('') : '<div class="none">Не нашли — напишите администратору в чат</div>';
-  $('#home').style.display = q.length < 2 ? '' : 'none'; bindSvc('#qres');
-};
+const popularNames = [/^маникюр$/i,/стрижка женск/i,/^макияж$/i,/оформление бров/i,/массаж тела 30/i,/чистка лица/i];
+const directions = ['Популярные', ...CATS];
+let currentDirection = directions[0];
+const normalizeSearch = text => text.toLowerCase().replace(/ё/g,'е').trim();
+function showPrices() {
+  const query = normalizeSearch($('#q').value);
+  let rows;
+  if (query) rows = SV.filter(s => normalizeSearch(s.name+' '+s.cat+' '+s.group).includes(query));
+  else if (currentDirection === directions[0]) rows = popularNames.map(pattern => SV.find(s => pattern.test(s.name))).filter(Boolean);
+  else rows = SV.filter(s => s.cat === currentDirection);
+  $('#results-title').textContent = query ? 'Результаты поиска · '+rows.length : currentDirection;
+  $('#results').replaceChildren();
+  for (const service of rows) {
+    const row = document.createElement('details');
+    row.className = 'price-row';
+    row.innerHTML = '<summary><span><strong></strong><small></small></span><b></b></summary><div class="service-action"><button type="button">Выбрать время ↗</button></div>';
+    row.querySelector('strong').textContent = service.name;
+    row.querySelector('small').textContent = [service.group || service.cat, dur(service.minutes)].filter(Boolean).join(' · ');
+    row.querySelector('b').textContent = price(service.price);
+    row.querySelector('button').onclick = openBooking;
+    $('#results').append(row);
+  }
+  if (!rows.length) $('#results').textContent = 'По этому запросу услуг не найдено. Попробуйте другое название.';
+  $('#direction').value = currentDirection;
+  $$('#directions button').forEach(b => b.setAttribute('aria-pressed',String(!query && b.textContent === currentDirection)));
+}
+function chooseDirection(name) { currentDirection = name; $('#q').value = ''; showPrices(); }
+directions.forEach(name => {
+  const b=document.createElement('button'); b.textContent=name; b.onclick=()=>chooseDirection(name); $('#directions').append(b);
+  $('#direction').add(new Option(name,name));
+});
+$('#direction').onchange = e => chooseDirection(e.target.value);
+$('#q').oninput = showPrices;
+showPrices();
 
 /* 1 — услуги направления */
 function openCat(c) {

@@ -4,6 +4,7 @@
 Запись, слоты и перманент ведёт код, а не модель: так бот не выдумает время и цены.
 """
 import json, re
+from pathlib import Path
 from common import env, http, SALON, price_text, norm
 
 URL = 'https://llm.api.cloud.yandex.net/foundationModels/v1/completion'      # старый API YandexGPT
@@ -51,6 +52,7 @@ def system_prompt(services):
 - book: клиент явно просит оформить запись или посмотреть свободные часы либо соглашается в ответ на прямое предложение выбрать время. Ответь одной фразой, кнопка расписания появится автоматически.
 - pm: только если просит передать заявку мастеру перманента.
 - human: клиент просит человека или оставляет жалобу. На сложный вопрос сначала ответь в пределах известных фактов.
+{Path(__file__).with_name('knowledge.txt').read_text(encoding='utf-8')}
 Онлайн-запись: {SALON['book_url']}. Карта: {SALON['map_url']}. Мессенджеры: {SALON['messengers']}. Школа красоты: {SALON['school']}.
 Прайс салона:{''.join(chr(10) + l for l in lines)}"""
 
