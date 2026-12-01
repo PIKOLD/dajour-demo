@@ -283,6 +283,7 @@ body.t-svezh .live{background:#fff;color:#1e1a24}
 
   <section class="scr on" data-s="0">
     <div class="hero"><img src="../img/in5.jpg" alt=""><div class="tx"><h1 id="hi"></h1><div class="live" id="live"><i></i><span></span></div></div></div>
+    <a id="book-online" href="https://app.arnica.pro/booking/booking?orgid=44585#/main" style="display:block;text-align:center;background:var(--ink);color:var(--cream);padding:16px;border-radius:14px;margin:12px 0 6px;font-weight:700">Записаться онлайн →</a><p style="text-align:center;margin:0 0 16px">Выберите услугу, мастера и время в расписании салона.</p>
     <div class="themes" id="themes"></div>
     <label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><input id="q" placeholder="Найти: маникюр, окрашивание, массаж…" enterkeyhint="search"></label>
     <div id="qres" style="margin-top:12px"></div>
@@ -462,7 +463,13 @@ function bindSvc(root) {
     setTimeout(() => pickSvc(+b.dataset.id), 160);
   });
 }
-function pickSvc(id) { S.svc = SV[id - 1]; tap(); if (PM.includes(S.svc.cat)) return go(9); S.date = null; S.time = null; openDays(); }
+function openBooking() {
+  const url = document.getElementById('book-online').href;
+  if (inTG && tg.openLink) tg.openLink(url);
+  else location.assign(url);
+}
+document.getElementById('book-online').onclick = e => { e.preventDefault(); openBooking(); };
+function pickSvc() { tap(); openBooking(); }
 
 /* 2 — дни и время */
 function openDays() {

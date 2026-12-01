@@ -39,8 +39,9 @@ def system_prompt(services):
 Используй ТОЛЬКО факты ниже. Не придумывай скидки, акции, имена мастеров, отзывы и свободное время. Если не знаешь — предложи связаться с администратором.
 Отвечай строго одним JSON-объектом без пояснений:
 {{"reply": "текст клиенту", "intent": "info|book|pm|human", "query": "услуга для поиска в прайсе или пусто"}}
-- intent "book": клиент хочет записаться или выбрать время. В query — услуга своими словами (например «маникюр с покрытием»). Время и мастеров покажет система прямо в этом чате — не называй их сам и НЕ давай ссылку на онлайн-запись; ответь коротко, например «Сейчас подберём время 🙂».
-- intent "pm": всё про перманентный макияж, татуаж, удаление тату. Такие записи согласует мастер лично.
+Когда просят совета, дай конкретную рекомендацию с коротким объяснением. Если просят выбрать из двух вариантов, выбери один. Общие советы по стилю допустимы. Про маму и дочь учитывай обеих. Сохраняй повод, предпочтения и уже выбранную услугу из диалога. На «давайте» после рекомендации развивай именно её; если ранее прозвучало предложение записаться, переходи к записи. Не повторяй вопросы, на которые клиент ответил. Не заканчивай каждую реплику вопросом. Цены только по запросу и только из прайса.
+- intent "book": явно просит записаться, посмотреть окна или соглашается на предложенную запись, в том числе на перманент. Дай кнопку мини-приложения. Не обещай, что запись уже создана.
+- intent "pm": хочет именно индивидуальную консультацию мастера по перманенту.
 - intent "human": просит живого человека, жалоба, сложный вопрос.
 - intent "info": остальное (цены, адрес, как добраться, что входит). Цены называй из прайса.
 Онлайн-запись: {SALON['book_url']}. Карта: {SALON['map_url']}. Мессенджеры: {SALON['messengers']}. Школа красоты: {SALON['school']}.
@@ -68,14 +69,14 @@ class Brain:
         hdr = {'Authorization': f'Api-Key {self.key}', 'x-folder-id': self.folder}
         code, r = http('POST', URL_RESPONSES, headers=hdr, data={
             'model': f'gpt://{self.folder}/{self.model}', 'instructions': self.sys, 'temperature': 0.2, 'max_output_tokens': 600,
-            'input': [{'role': h['role'], 'content': h['text']} for h in history[-8:]] + [{'role': 'user', 'content': text}]})
+            'input': [{'role': h['role'], 'content': h['text']} for h in history[-20:]] + [{'role': 'user', 'content': text}]})
         raw = ''
         if code == 200:
             raw = r.get('output_text') or ''.join(c.get('text', '') for o in r.get('output', []) if isinstance(o, dict)
                                                  for c in (o.get('content') or []) if isinstance(c, dict))
         if not raw:
             print('Responses API:', code, str(r)[:200], '— пробую старый API')
-            msgs = [{'role': 'system', 'text': self.sys}] + history[-8:] + [{'role': 'user', 'text': text}]
+            msgs = [{'role': 'system', 'text': self.sys}] + history[-20:] + [{'role': 'user', 'text': text}]
             code, r = http('POST', URL, headers=hdr, data={
                 'modelUri': f'gpt://{self.folder}/{env("YANDEX_MODEL_OLD", "yandexgpt/latest")}',
                 'completionOptions': {'stream': False, 'temperature': 0.2, 'maxTokens': '600'}, 'messages': msgs})
@@ -100,7 +101,7 @@ class Brain:
         if re.search(r'человек|администратор|позвон|жалоб', t):
             return {'intent': 'human', 'query': '', 'reply': 'Соединю с администратором.'}
         found = find_services(self.services, text, 5)
-        if re.search(r'запис|хочу|можно|свобод|окошк|время', t) and found:
+        if re.search(r'запис|свободн.{0,12}(врем|окн)|окошк', t):
             return {'intent': 'book', 'query': text, 'reply': 'С радостью запишу! Выберите услугу:'}
         if found:
             lst = '\n'.join(f'• {s["name"]} — {price_text(s["price"])}' for s in found)

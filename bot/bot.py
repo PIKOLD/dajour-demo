@@ -22,8 +22,11 @@ MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'а
 S = {}                                # состояние по чатам
 
 
+BOOK_BUTTON = {'text': '📅 Записаться онлайн', 'web_app': {'url': MINIAPP}}
+BOOK_MENU = {'inline_keyboard': [[BOOK_BUTTON]]}
+
 def kb(rows):
-    return {'inline_keyboard': [[{'text': t[:60], 'callback_data': d} for t, d in r] for r in rows]}
+    return {'inline_keyboard': [[BOOK_BUTTON if t == '📅 Записаться' else {'text': t[:60], 'callback_data': d} for t, d in r] for r in rows]}
 
 
 EMO = {'Ногтевой сервис': '💅 Ногти', 'Парикмахерские услуги': '💇‍♀️ Волосы', 'Макияж и причёски': '💄 Макияж и причёски',
@@ -63,7 +66,7 @@ def send(chat, text, markup=None):
         print('\n🤖', text)
         if markup and 'inline_keyboard' in markup:
             for r in markup['inline_keyboard']:
-                print('   ', ' | '.join(f'[{b["callback_data"]}] {b["text"]}' for b in r))
+                print('   ', ' | '.join(f'[{b.get("callback_data", "mini-app")}] {b["text"]}' for b in r))
         return
     data = {'chat_id': chat, 'text': text, 'disable_web_page_preview': True, 'parse_mode': 'HTML'}
     if markup:
@@ -81,10 +84,7 @@ def day_label(iso):
 # ---------- сценарии ----------
 def start(chat):
     S[chat] = {'h': [], 'step': None}
-    demo = '\n\n(Демо-режим: запись тестовая, в салон не уходит.)' if yc.demo else ''
-    send(chat, f"Здравствуйте! Я ИИ-администратор «{SALON['name']}» 🌿\nЗапишу на услугу, подскажу цены и адрес. Можно просто написать, что хотите — например «маникюр в субботу».{demo}", MENU)
-    if not CONSOLE:
-        send(chat, 'А ещё можно записаться в красивом окне — кнопка внизу 👇', APP_KB)
+    send(chat, "Здравствуйте! Помогу подобрать услугу или образ и подскажу цену по прайсу. Чтобы выбрать время, нажмите «Записаться онлайн».", MENU)
 
 
 def show_services(chat, lst, title='Выберите услугу', page=0, mid=None):
@@ -255,7 +255,7 @@ def on_cert(chat, d):
          + (f'\nОт: {frm}' if frm else '') + f'\n\nНомер: <code>{num}</code>\nВручение: {how}.{demo}', MENU)
     if d.get('dlv') == 'chat':
         send(chat, f'🎁 <b>Тебе подарок — сертификат в «{SALON["name"]}»</b>\n\nНоминал: <b>{sum_}</b> на любые услуги салона' + (f'\n\n«{wish}»' if wish else '')
-             + (f'\n— {frm}' if frm else '') + f'\n\nНомер сертификата: <code>{num}</code>\n📍 {SALON["address"]}, {SALON["hours"]}\nЗаписаться: {BOT_LINK or SALON["book_url"]}')
+             + (f'\n— {frm}' if frm else '') + f'\n\nНомер сертификата: <code>{num}</code>\n📍 {SALON["address"]}, {SALON["hours"]}\nЗаписаться: {SALON["book_url"]}')
     notify(f'🎁 Сертификат через бота: {sum_}, открытка «{d.get("design")}», получатель: {d.get("to") or d.get("rel")}. Покупатель: {d.get("name")}, {phone or "телефон не указан"}. Номер {num}. Вручение: {how}.')
 
 
@@ -292,10 +292,7 @@ def on_text(chat, text, contact=None):
     if intent == 'pm':
         send(chat, r['reply']); return pm_next(chat)
     if intent == 'book':
-        found = find_services(SERVICES, r.get('query') or text)
-        if found:
-            return show_services(chat, found, r.get('reply') or 'Выберите услугу:')
-        return send(chat, (r.get('reply') or '') + '\n\nВыберите направление:', cat_kb())
+        return send(chat, 'Откройте мини-приложение и нажмите «Записаться онлайн», чтобы выбрать время.', BOOK_MENU)
     if intent == 'human':
         return send(chat, f'{r.get("reply", "")}\n📞 {SALON["phone"]}\n{SALON["messengers"]}')
     send(chat, r.get('reply') or 'Подскажу! Что вас интересует?', MENU if not st['h'][:-2] else None)
@@ -303,8 +300,9 @@ def on_text(chat, text, contact=None):
 
 def on_button(chat, d, mid=None):
     st = S.setdefault(chat, {'h': [], 'step': None})
-    if d == 'm:book':
-        return send(chat, 'Напишите услугу (например «маникюр с покрытием») или выберите направление:', cat_kb())
+    if d == 'm:book' or d.split(':')[0] in ('c', 'g', 'pg', 's', 'd', 't', 'back', 'ok'):
+        st['step'] = None
+        return send(chat, 'Выберите время в мини-приложении.', BOOK_MENU)
     if d == 'm:price':
         return send(chat, 'Цены по направлениям:', cat_kb('p'))
     if d == 'm:pm':
