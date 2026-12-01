@@ -219,25 +219,7 @@ def on_webapp(chat, raw, first_name=''):
         return pm_next(chat)
     if d.get('type') == 'cert':
         return on_cert(chat, d)
-    svc = next((s for s in SERVICES if s['id'] == d.get('svc')), None)
-    if not svc:
-        return send(chat, 'Не нашла услугу — выберите, пожалуйста, ещё раз.', MENU)
-    st.update(svc=svc, date=d['date'])
-    try:
-        slots = yc.times(svc['id'], d['date'])
-    except Exception as e:
-        return fail(chat, e)
-    slot = next((s for s in slots if s['time'] == d.get('time')), None)
-    if not slot:
-        st['slots'], st['dates'] = slots, [d['date']]
-        return send(chat, f'Время {d.get("time")} только что заняли 😔 Свободно {day_label(d["date"])}:',
-                    kb([[(s['time'], f't:{k}') for k, s in enumerate(slots[j:j + 4], j)] for j in range(0, len(slots), 4)]) if slots else MENU)
-    st.update(slot=slot, name=(d.get('name') or first_name or 'Гость')[:40])
-    phone = re.sub(r'[^\d+]', '', d.get('phone') or '') or st.get('last_phone', '')
-    if len(re.sub(r'\D', '', phone)) < 10:
-        return ask_phone(chat)
-    st['phone'] = phone
-    do_book(chat)
+    return send(chat, 'Актуальные окна доступны в онлайн-записи салона.', BOOK_MENU)
 
 
 def on_cert(chat, d):
