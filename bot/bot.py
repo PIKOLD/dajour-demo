@@ -274,10 +274,10 @@ def on_text(chat, text, contact=None):
     if intent == 'pm':
         send(chat, r['reply']); return pm_next(chat)
     if intent == 'book':
-        return send(chat, 'Откройте мини-приложение и нажмите «Записаться онлайн», чтобы выбрать время.', BOOK_MENU)
+        return send(chat, esc(r.get('reply') or 'Выберите удобное время.'), BOOK_MENU)
     if intent == 'human':
         return send(chat, f'{r.get("reply", "")}\n📞 {SALON["phone"]}\n{SALON["messengers"]}')
-    send(chat, r.get('reply') or 'Подскажу! Что вас интересует?', MENU if not st['h'][:-2] else None)
+    send(chat, esc(r.get('reply') or 'Чем могу помочь?'))
 
 
 def on_button(chat, d, mid=None):
