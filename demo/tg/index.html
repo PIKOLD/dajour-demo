@@ -337,7 +337,7 @@ body.t-svezh .live{background:#fff;color:#1e1a24}
 .t-svezh .price-row{background:#fff}
 @media(max-width:680px){.t-journal .salon-action h1{font-size:27px}.t-journal .salon-action img{min-height:0}.t-noch #results .pick:has(img){min-height:92px}}
 </style>
-<link rel="stylesheet" href="atelier.css">
+<link rel="stylesheet" href="atelier.css?v=studio2">
 </head>
 <body>
 <div class="app">
@@ -345,6 +345,19 @@ body.t-svezh .live{background:#fff;color:#1e1a24}
     <img class="lg" src="../img/logo.png" alt="Дом D'ajour"><div class="prog" id="prog"><i></i><i></i><i></i><i></i></div><span class="stepname" id="sn"></span><button class="tbtn" id="tbtn" aria-label="Сменить стиль"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.2-4-7.7-9-7.7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7.3" r="1.3" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1.3" fill="currentColor"/></svg></button></div>
 
   <section class="scr on" data-s="0">
+    <section class="studio">
+      <nav class="studio-nav" aria-label="Разделы салона">
+        <button data-view="menu" aria-pressed="true"><i>☷</i> Услуги</button>
+        <button data-view="gift"><i>✧</i> Сертификат</button>
+        <button data-view="salon" aria-pressed="false"><i>⌂</i> Салон</button>
+      </nav>
+      <div class="studio-menu"><h1>Выберите услугу</h1>
+        <input type="search" id="studio-search" placeholder="Поиск по названию" aria-label="Поиск по услугам">
+        <div class="studio-tabs" aria-label="Направления"></div>
+        <div class="studio-list"></div>
+      </div>
+      <article class="studio-salon" hidden><img src="../img/in5.jpg" alt="Интерьер салона"><h1>Дом D’ajour</h1><p>Пермь · Осинская, 8</p><button type="button">Открыть онлайн-запись ↗</button></article>
+    </section>
     <div class="actions-home">
       <article class="salon-action"><img src="../img/in5.jpg" alt=""><div><div class="live" id="live"><i></i><span></span></div><h1>Дом D’ajour</h1><p>Пермь · Осинская, 8</p><a id="book-online" href="https://app.arnica.pro/booking/booking?orgid=44585#/main">Записаться онлайн ↗</a></div></article>
       <button class="gift-action" id="giftb"><span class="gift-art" aria-hidden="true"><i>D’ajour</i></span><strong>Подарочный сертификат</strong><span>Электронная открытка с вашим пожеланием</span><b>Выбрать сертификат →</b></button>
@@ -656,6 +669,9 @@ function send(data) {
   else { $('#done').classList.toggle('on', false); alert('Демо в браузере: в Telegram эти данные уйдут боту\n\n' + JSON.stringify(data, null, 1)); }
 }
 go(0); theme(TH);
+</script>
+<script src="studio-menu.js"></script>
+<script>
 </script>
 </body>
 </html>

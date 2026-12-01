@@ -37,3 +37,29 @@ body.t-atelier {
   .t-atelier #results.cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .t-atelier #results .pick:has(img) {font-size:20px;text-indent:8px;padding-right:14px}
 }
+.studio{display:none}
+.t-atelier .studio{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:start;gap:clamp(22px,5vw,70px);padding-top:18px}
+.t-atelier .studio~.actions-home,.t-atelier .studio~.browse{display:none}
+.studio [hidden]{display:none!important}
+.studio-nav{position:sticky;top:75px;display:grid;gap:5px;border-right:1px solid var(--line);padding-right:16px}
+.studio-nav button,.studio-tabs button{padding:12px 14px;text-align:left;border-radius:12px}
+.studio-nav i{font:22px Georgia;display:inline-block;width:25px}
+.studio-nav button[aria-pressed=true],.studio-tabs button[aria-pressed=true]{background:#512d39;color:white}
+.studio h1{font:600 clamp(38px,5vw,64px)/1.06 var(--disp);letter-spacing:-.04em;margin-bottom:18px}
+.studio-menu{min-width:0}
+#studio-search{width:100%;background:white;border:1px solid var(--line);border-radius:14px;padding:14px 17px;font-size:16px}
+.studio-tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 16px}
+.studio-tabs button{flex:none;border:1px solid var(--line);padding:10px 14px;font-weight:700}
+.studio-list details{border-top:1px solid var(--line)}
+.studio-list summary{cursor:pointer;padding:16px 4px;font-size:18px;font-weight:700}
+.studio-list summary small{margin-left:9px;color:var(--mut);font-size:12px}
+.studio-service{display:grid;grid-template-columns:1fr auto;gap:3px 12px;width:100%;text-align:left;padding:14px 16px;margin-bottom:5px;border-radius:10px;background:var(--card)}
+.studio-service strong{font-size:15px}.studio-service small{grid-column:1;color:var(--mut)}.studio-service span{grid-column:2;grid-row:1/3;align-self:center;color:#753347;font-size:13px;font-weight:bold}
+.studio-salon img{width:100%;max-height:330px;object-fit:cover;border-radius:15px;margin-bottom:16px}
+.studio-salon button{padding:14px 20px;border-radius:12px;background:#512d39;color:white;margin-top:20px}
+@media(max-width:680px){
+.t-atelier .studio{display:block;padding-top:6px}
+.studio-nav{position:fixed;z-index:8;top:auto;bottom:0;left:0;right:0;display:flex;justify-content:space-around;border:0;border-top:1px solid var(--line);background:#fffaf4;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.studio-nav button{display:grid;justify-items:center;gap:1px;font-size:12px;text-align:center;padding:4px 12px;min-width:80px}
+.studio h1{font-size:39px}.studio-service{padding:12px}.studio-service span{font-size:12px}.studio-tabs{scrollbar-width:thin}
+}
