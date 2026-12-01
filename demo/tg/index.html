@@ -302,6 +302,40 @@ body.t-svezh .live{background:#fff;color:#1e1a24}
 .pick img{width:42px;height:48px;object-fit:cover;border-radius:7px}.pick span{margin-left:auto;opacity:.55}
 #catalog-back{border:0;padding:8px 0;margin:4px 0}#results .more{margin-top:12px}
 @media(max-width:480px){#results.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#results .pick{font-size:14px;padding:8px}.pick img{width:30px;height:42px}}
+
+/* Editorial spread: divided portrait and masthead, ruled service index. */
+.t-journal .salon-action,.t-journal .gift-action{border-radius:0;border:1px solid #201b19}
+.t-journal .salon-action{grid-template-columns:38% 1fr;align-items:stretch;background:#fff;color:#211b19}
+.t-journal .salon-action img{position:static;min-height:100%;filter:grayscale(1)}
+.t-journal .salon-action>div{background:none;align-self:center;padding:clamp(12px,2vw,25px)}
+.t-journal .gift-action{background:#ad1827;color:white;border-top:7px double #fff}
+.t-journal .gift-art{background:#f6ebd9;color:#832231;border-radius:0}
+.t-journal #book-online,.t-journal .service-action button{background:#ab1927;color:white;border-radius:0}
+.t-journal .gift-action b{background:#fff;color:#841725;border-radius:0}
+.t-journal #results.cards{gap:0 16px}
+.t-journal #results .pick,.t-journal .price-row{border:0;border-top:1px solid #292323;border-radius:0;background:transparent}
+.t-journal .pick img{filter:grayscale(1);border-radius:0}
+/* Night: a continuous dark spread and photographic service tiles. */
+.t-noch .actions-home{gap:2px;background:#594a35;border:1px solid #594a35;border-radius:18px;overflow:hidden}
+.t-noch .salon-action,.t-noch .gift-action{border-radius:0}
+.t-noch .gift-action{background:radial-gradient(ellipse at top right,#483d29,#171611 70%);color:#f6ead1}
+.t-noch .gift-art{background:#211f19;border:1px solid #bd9e67;color:#ebcf96}
+.t-noch .gift-action b,.t-noch #book-online,.t-noch .service-action button{background:#e4cc9a;color:#201b11;border-radius:99px}
+.t-noch #results .pick:has(img){position:relative;isolation:isolate;overflow:hidden;align-items:flex-end;min-height:105px;padding:12px;border:1px solid #615442;color:white}
+.t-noch .pick img{position:absolute;inset:0;width:100%;height:100%;border-radius:0;z-index:-2}
+.t-noch .pick:has(img)::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#0d0b09ed);z-index:-1}
+.t-noch .price-row{background:#1d1a15;border-color:#514632}
+/* Fresh: poster colors, offset edges and sticker portraits. */
+.t-svezh .salon-action,.t-svezh .gift-action,.t-svezh #results .pick,.t-svezh .price-row{border:2px solid #221d29;box-shadow:3px 3px 0 #221d29}
+.t-svezh .gift-action{background:#c9b8ff;color:#221d29}
+.t-svezh .gift-art{background:#ff8fb1;color:#231e2a;border:2px solid currentColor}
+.t-svezh .gift-action b,.t-svezh #book-online,.t-svezh .service-action button{background:#dcf26a;color:#211c28;border:2px solid currentColor;border-radius:99px}
+.t-svezh #results .pick{background:#dcf26a;color:#211c28}
+.t-svezh #results .pick:nth-child(3n+2){background:#c9b8ff}
+.t-svezh #results .pick:nth-child(3n){background:#ffc9a6}
+.t-svezh .pick img{border-radius:50%;border:2px solid white;object-fit:cover}
+.t-svezh .price-row{background:#fff}
+@media(max-width:680px){.t-journal .salon-action h1{font-size:27px}.t-journal .salon-action img{min-height:0}.t-noch #results .pick:has(img){min-height:92px}}
 </style>
 </head>
 <body>
