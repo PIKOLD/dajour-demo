@@ -274,6 +274,21 @@ body.t-svezh .cta button{color:#1e1a24;border:2px solid #1e1a24;box-shadow:4px 4
 body.t-svezh .done{background:rgba(255,247,239,.96)}
 body.t-svezh .done h3{color:#1e1a24}
 body.t-svezh .live{background:#fff;color:#1e1a24}
+/* Booking home */
+.app:has(.scr[data-s="0"].on){max-width:1080px}
+.welcome{display:grid;grid-template-columns:1.1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;margin:8px 0 20px}
+.welcome-copy{padding:clamp(20px,4vw,48px);align-self:center}
+.welcome h1{font:500 clamp(32px,4vw,54px)/1.02 var(--disp);margin:14px 0 10px}
+.welcome p{max-width:34ch;font-size:15px;line-height:1.45;margin:0 0 18px}
+.welcome img{width:100%;height:100%;min-height:180px;object-fit:cover}
+#book-online{display:inline-flex;align-items:center;justify-content:space-between;gap:18px;background:var(--cream);color:var(--ink);padding:13px 20px;border-radius:12px;text-decoration:none;font-weight:750}
+#cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;overflow:visible}
+#cats .arch{width:100%;min-width:0}
+#cats .ph{height:auto;aspect-ratio:1.4}
+#cats .arch span{font-size:20px}
+.quick button,.appearance summary{min-height:44px}
+.appearance{margin:22px 0;border-top:1px solid var(--line);padding:12px 0}.appearance summary{cursor:pointer;align-content:center}.themes{flex-wrap:wrap}
+@media(max-width:620px){.welcome{grid-template-columns:minmax(0,1fr) 29%;border-radius:18px}.welcome-copy{padding:16px 12px}.welcome h1{font-size:30px}.welcome p{font-size:13px}.welcome img{object-position:center}#book-online{padding:13px 12px;gap:8px}#cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}#cats .ph{aspect-ratio:1.25}}
 </style>
 </head>
 <body>
@@ -282,18 +297,17 @@ body.t-svezh .live{background:#fff;color:#1e1a24}
     <img class="lg" src="../img/logo.png" alt="Дом D'ajour"><div class="prog" id="prog"><i></i><i></i><i></i><i></i></div><span class="stepname" id="sn"></span><button class="tbtn" id="tbtn" aria-label="Сменить стиль"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.2-4-7.7-9-7.7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7.3" r="1.3" fill="currentColor"/><circle cx="14.5" cy="7.3" r="1.3" fill="currentColor"/></svg></button></div>
 
   <section class="scr on" data-s="0">
-    <div class="hero"><img src="../img/in5.jpg" alt=""><div class="tx"><h1 id="hi"></h1><div class="live" id="live"><i></i><span></span></div></div></div>
-    <a id="book-online" href="https://app.arnica.pro/booking/booking?orgid=44585#/main" style="display:block;text-align:center;background:var(--ink);color:var(--cream);padding:16px;border-radius:14px;margin:12px 0 6px;font-weight:700">Записаться онлайн →</a><p style="text-align:center;margin:0 0 16px">Выберите услугу, мастера и время в расписании салона.</p>
-    <div class="themes" id="themes"></div>
+    <div class="welcome"><div class="welcome-copy"><div class="live" id="live"><i></i><span></span></div><h1>Онлайн-запись<br>в Дом D’ajour</h1><p>Выберите услугу, мастера и удобное время в расписании салона.</p><a id="book-online" href="https://app.arnica.pro/booking/booking?orgid=44585#/main">Записаться онлайн <span aria-hidden="true">↗</span></a></div><img src="../img/in5.jpg" alt="Интерьер салона D’ajour"></div>
     <label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><input id="q" placeholder="Найти: маникюр, окрашивание, массаж…" enterkeyhint="search"></label>
     <div id="qres" style="margin-top:12px"></div>
     <div id="home">
-      <div class="lbl">Комнаты Дома <small>листайте →</small></div>
+      <div class="lbl">Каталог услуг</div>
       <div class="rail" id="cats"></div>
-      <div class="lbl">Быстрая запись</div>
+      <div class="lbl">Популярные услуги</div>
       <div class="quick" id="quick"></div>
       <button class="giftb" id="giftb"><span>🎁</span><div><b>Подарочный сертификат</b><small>Открытка, сумма и пожелание — за минуту</small></div></button>
     </div>
+    <details class="appearance"><summary>Оформление приложения</summary><div class="themes" id="themes"></div></details>
   </section>
 
   <section class="scr" data-s="1">
@@ -425,7 +439,7 @@ $('#bk').onclick = back; if (inTG) tg.BackButton.onClick(back);
 (() => {
   const n = permNow(), h = n.getHours(), u = inTG && tg.initDataUnsafe && tg.initDataUnsafe.user;
   const hi = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
-  $('#hi').innerHTML = `${hi}${u && u.first_name ? ',<br><em class="gold">' + u.first_name.replace(/[<>&]/g, '') + '</em>' : ',<br><em class="gold">добро пожаловать</em>'}`;
+
   const open = h >= 10 && h < 20;
   $('#live').classList.toggle('off', !open);
   $('#live span').textContent = open ? 'Открыто сейчас · до 20:00' : 'Сейчас закрыто · запись онлайн 24/7';
