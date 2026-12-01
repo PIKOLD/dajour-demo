@@ -296,6 +296,12 @@ body.t-svezh .live{background:#fff;color:#1e1a24}
 .price-row{border-bottom:1px solid var(--line)}.price-row summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:14px 0;min-height:52px}.price-row summary span{flex:1;min-width:0}.price-row small{display:block;color:var(--mut);margin-top:3px}.price-row summary b{font-size:14px}.price-row summary:after{content:'+'}.price-row[open] summary:after{content:'−'}.service-action button{background:var(--cream);color:var(--ink);margin-bottom:14px}
 .appearance{margin:20px 0;border-top:1px solid var(--line);padding:14px 0}.appearance summary{cursor:pointer}.themes{flex-wrap:wrap}
 @media(max-width:680px){.actions-home{grid-template-columns:1fr;gap:10px}.salon-action,.gift-action{min-height:0;border-radius:16px}.salon-action>div,.gift-action{padding:16px 18px}.salon-action h1{font-size:32px;margin:6px 0}.gift-action strong{font-size:25px;margin:0 0 6px}.gift-action b{margin-top:8px}.gift-art{right:0;top:23%;width:26%;font-size:18px}.browse-layout{display:block}#directions{display:none}.direction-picker{display:grid;gap:5px;font-size:13px;color:var(--mut);margin-bottom:16px}.direction-picker select{background:var(--card);color:var(--cream);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;font-size:16px;width:100%}.browse{padding-top:18px}.price-row summary{gap:7px}}
+#results.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:9px}
+#results .pick,#catalog-back,#results .more{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid currentColor;border-radius:12px;padding:12px;text-align:left}
+#results .pick{display:flex;align-items:center;gap:8px;min-height:54px;font-weight:600;line-height:1.2}
+.pick img{width:42px;height:48px;object-fit:cover;border-radius:7px}.pick span{margin-left:auto;opacity:.55}
+#catalog-back{border:0;padding:8px 0;margin:4px 0}#results .more{margin-top:12px}
+@media(max-width:480px){#results.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#results .pick{font-size:14px;padding:8px}.pick img{width:30px;height:42px}}
 </style>
 </head>
 <body>
@@ -309,7 +315,7 @@ body.t-svezh .live{background:#fff;color:#1e1a24}
       <button class="gift-action" id="giftb"><span class="gift-art" aria-hidden="true"><i>D’ajour</i></span><strong>Подарочный сертификат</strong><span>Электронная открытка с вашим пожеланием</span><b>Выбрать сертификат →</b></button>
     </div>
     <section class="browse"><h2>Услуги и цены</h2><label class="srch"><input id="q" type="search" aria-label="Поиск по всем услугам" placeholder="Найти услугу, например маникюр"></label>
-    <div class="browse-layout"><nav id="directions" aria-label="Направления услуг"></nav><label class="direction-picker">Направление<select id="direction"></select></label><div><h3 id="results-title"></h3><div id="results"></div></div></div></section>
+    <button type="button" id="catalog-back" hidden>← Направления</button><h3 id="results-title" tabindex="-1"></h3><div id="results"></div></section>
     <details class="appearance"><summary>Оформление приложения</summary><div class="themes" id="themes"></div></details>
   </section>
 
@@ -447,39 +453,48 @@ $('#bk').onclick = back; if (inTG) tg.BackButton.onClick(back);
   $('#live').classList.toggle('off', !open);
   $('#live span').textContent = open ? 'Открыто сейчас · до 20:00' : 'Сейчас закрыто · запись онлайн 24/7';
 })();
-const popularNames = [/^маникюр$/i,/стрижка женск/i,/^макияж$/i,/оформление бров/i,/массаж тела 30/i,/чистка лица/i];
-const directions = ['Популярные', ...CATS];
-let currentDirection = directions[0];
-const normalizeSearch = text => text.toLowerCase().replace(/ё/g,'е').trim();
-function showPrices() {
-  const query = normalizeSearch($('#q').value);
-  let rows;
-  if (query) rows = SV.filter(s => normalizeSearch(s.name+' '+s.cat+' '+s.group).includes(query));
-  else if (currentDirection === directions[0]) rows = popularNames.map(pattern => SV.find(s => pattern.test(s.name))).filter(Boolean);
-  else rows = SV.filter(s => s.cat === currentDirection);
-  $('#results-title').textContent = query ? 'Результаты поиска · '+rows.length : currentDirection;
-  $('#results').replaceChildren();
-  for (const service of rows) {
+let category='', group=null, limit=6;
+const norm=text=>String(text||'').toLowerCase().replace(/ё/g,'е').trim();
+const names={'Ресницы и брови':'Брови и ресницы','Массаж':'Массаж','Косметология':'Косметология','Макияж и причёски':'Макияж и причёски'};
+function pick(label,image,action){
+  const button=document.createElement('button');
+  button.className='pick'; button.type='button';
+  if(image){const img=new Image(); img.alt=''; img.src='../img/'+image+'.jpg'; button.append(img);}
+  button.append(document.createTextNode(label));
+  const arrow=document.createElement('span'); arrow.textContent='›'; button.append(arrow);
+  button.onclick=()=>{action();limit=6;showPrices();$('#results-title').focus()}; $('#results').append(button);
+}
+function showPrices(){
+  const query=norm($('#q').value), out=$('#results'), back=$('#catalog-back'), title=$('#results-title');
+  out.replaceChildren();out.classList.remove('cards');
+  back.hidden=!query && !category;
+  back.textContent=group!==null && !query?'← '+category:'← Все направления';
+  back.onclick=()=>{if(!query && group!==null)group=null;else {category='';group=null} $('#q').value='';limit=6;showPrices();title.focus()};
+  if(!query && !category){
+    title.textContent='Выберите направление';out.classList.add('cards');
+    CATS.forEach(c=>pick(names[c]||META[c]?.[0]||c,META[c]?.[1],()=>category=c));return;
+  }
+  let rows=SV.filter(s=>query?query.split(/\s+/).every(word=>norm([s.name,s.cat,s.group].join(' ')).includes(word)):s.cat===category);
+  const groups=[...new Set(rows.map(s=>s.group||''))];
+  if(!query && groups.length>1 && group===null){
+    title.textContent=category;out.classList.add('cards');groups.forEach(g=>pick(g||'Другие услуги',null,()=>group=g));return;
+  }
+  if(!query && group!==null)rows=rows.filter(s=>(s.group||'')===group);
+  title.textContent=query?'Найдено · '+rows.length:group||category;
+  for (const service of rows.slice(0,limit)) {
     const row = document.createElement('details');
     row.className = 'price-row';
     row.innerHTML = '<summary><span><strong></strong><small></small></span><b></b></summary><div class="service-action"><button type="button">Выбрать время ↗</button></div>';
     row.querySelector('strong').textContent = service.name;
-    row.querySelector('small').textContent = [service.group || service.cat, dur(service.minutes)].filter(Boolean).join(' · ');
+    row.querySelector('small').textContent = [query ? service.cat : null, dur(service.minutes)].filter(Boolean).join(' · ');
     row.querySelector('b').textContent = price(service.price);
     row.querySelector('button').onclick = openBooking;
     $('#results').append(row);
   }
-  if (!rows.length) $('#results').textContent = 'По этому запросу услуг не найдено. Попробуйте другое название.';
-  $('#direction').value = currentDirection;
-  $$('#directions button').forEach(b => b.setAttribute('aria-pressed',String(!query && b.textContent === currentDirection)));
+  if(!rows.length)out.textContent='Попробуйте другое название услуги.';
+  if(rows.length>limit){const more=document.createElement('button');more.className='more';more.textContent='Показать ещё';more.onclick=()=>{limit+=6;showPrices()};out.append(more)}
 }
-function chooseDirection(name) { currentDirection = name; $('#q').value = ''; showPrices(); }
-directions.forEach(name => {
-  const b=document.createElement('button'); b.textContent=name; b.onclick=()=>chooseDirection(name); $('#directions').append(b);
-  $('#direction').add(new Option(name,name));
-});
-$('#direction').onchange = e => chooseDirection(e.target.value);
-$('#q').oninput = showPrices;
+$('#q').oninput=()=>{limit=6;showPrices()};
 showPrices();
 
 /* 1 — услуги направления */
