@@ -337,6 +337,7 @@ body.t-svezh .live{background:#fff;color:#1e1a24}
 .t-svezh .price-row{background:#fff}
 @media(max-width:680px){.t-journal .salon-action h1{font-size:27px}.t-journal .salon-action img{min-height:0}.t-noch #results .pick:has(img){min-height:92px}}
 </style>
+<link rel="stylesheet" href="atelier.css">
 </head>
 <body>
 <div class="app">
@@ -441,17 +442,21 @@ function slots(date) {
 }
 
 const THEMES = {
+  atelier: { n: 'Ателье', sw: 'linear-gradient(135deg,#f5f0e8 50%,#753347 50%)', bg: '#f5f0e8', btn: '#753347', bt: '#ffffff', logo: 'logo-dark.png' },
   dom: { n: 'Дом', sw: 'linear-gradient(135deg,#3b1d12,#d9b77a)', bg: '#160a07', btn: '#d9b77a', bt: '#1b0e0a', logo: 'logo.png' },
   journal: { n: 'Журнал', sw: 'linear-gradient(135deg,#f3efe8 50%,#c41e2a 50%)', bg: '#f3efe8', btn: '#c41e2a', bt: '#ffffff', logo: 'logo-dark.png' },
   noch: { n: 'Ночь', sw: 'linear-gradient(135deg,#0c0b0a 50%,#e4cc9a 50%)', bg: '#0c0b0a', btn: '#e4cc9a', bt: '#14110c', logo: 'logo.png' },
   svezh: { n: 'Свежий', sw: 'linear-gradient(135deg,#ff8fb1,#c9b8ff 55%,#dcf26a)', bg: '#fff7ef', btn: '#ff8fb1', bt: '#1e1a24', logo: 'logo-dark.png' }
 };
 let TH = 'dom';
-try { TH = localStorage.getItem('dj_theme') || new URLSearchParams(location.search).get('theme') || 'dom'; } catch (e) {}
+try { TH = new URLSearchParams(location.search).get('theme') || localStorage.getItem('dj_theme') || 'dom'; } catch (e) {}
 if (!THEMES[TH]) TH = 'dom';
 function theme(k) {
   TH = k; const T = THEMES[k];
-  document.body.classList.remove('t-dom', 't-journal', 't-noch', 't-svezh'); document.body.classList.add('t-' + k);
+  const portrait = document.querySelector('.salon-action img');
+  const source = k === 'atelier' ? '../img/h1.jpg' : '../img/in5.jpg';
+  if (portrait.getAttribute('src') !== source) portrait.src = source;
+  document.body.classList.remove('t-atelier', 't-dom', 't-journal', 't-noch', 't-svezh'); document.body.classList.add('t-' + k);
   $$('.lg, .ticket .tt img').forEach(i => i.src = '../img/' + T.logo);
   $$('#themes button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
   if (inTG) { try { tg.setHeaderColor(T.bg); tg.setBackgroundColor(T.bg); } catch (e) {} }

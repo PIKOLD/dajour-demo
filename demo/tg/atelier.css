@@ -1,0 +1,39 @@
+body.t-atelier {
+  --bg:#f5f0e8; --card:#fffaf4; --card2:#ede4da; --cream:#312429; --ink:#fffaf4;
+  --mut:#695c61; --line:#cdbfc0; --gold:#753347; --goldg:linear-gradient(110deg,#783349,#96475a);
+  --disp:"Cormorant Garamond",Georgia,serif;
+}
+.t-atelier::before { background:none }
+.t-atelier .actions-home { grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:12px }
+.t-atelier .salon-action { background:#472532; border-radius:5px; min-height:290px; isolation:isolate }
+.t-atelier .salon-action img { width:53%; left:auto; object-position:center 35% }
+.t-atelier .salon-action::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#472532 42%,transparent 80%); pointer-events:none }
+.t-atelier .salon-action>div { background:none; padding:clamp(18px,3vw,38px); align-self:center; position:relative }
+.t-atelier .salon-action h1 { font:500 clamp(36px,5vw,74px)/1 var(--disp); letter-spacing:-.045em }
+.t-atelier .salon-action .live { color:white; background:#472532; border-color:#9b7984 }
+.t-atelier #book-online,.t-atelier .service-action button { border-radius:30px }
+.t-atelier .gift-action { background:#ead9d4; color:#482631; border:1px solid #d9c1bd; border-radius:5px; padding:23px; min-height:0 }
+.t-atelier .gift-art { background:repeating-linear-gradient(110deg,#713348 0 9px,#793a4f 10px 11px); color:#ffe1bb; transform:rotate(10deg); width:33%; top:10%; right:6%; border-radius:6px;box-shadow:0 10px 18px #4b263339 }
+.t-atelier .gift-action strong { max-width:80%;font:600 clamp(27px,3.2vw,44px)/.98 var(--disp);margin-top:55px }
+.t-atelier .gift-action b {background:transparent;color:#552837;padding:0;text-decoration:underline;text-underline-offset:5px}
+.t-atelier .browse { margin-top:22px;border-top:1px solid var(--line) }
+.t-atelier .browse h2 {letter-spacing:-.04em}
+.t-atelier #results.cards {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.t-atelier #results .pick {background:var(--card);border:1px solid var(--line);border-radius:5px}
+.t-atelier #results .pick:has(img) {position:relative;display:block;padding:0 0 12px;overflow:hidden;text-align:left;text-indent:12px;font:600 23px/1.15 var(--disp)}
+.t-atelier .pick img {width:100%;height:clamp(90px,12vw,156px);object-fit:cover;object-position:center 40%;border-radius:0;margin-bottom:10px}
+.t-atelier .pick:has(img) span {position:absolute;right:10px;bottom:12px}
+.t-atelier .price-row {background:var(--card);border-radius:5px;border-color:var(--line)}
+.t-atelier .service-action button {background:#753347;color:white}
+.t-atelier :is(button,a,input):focus-visible {outline:2px solid #a44967;outline-offset:2px}
+@media(max-width:680px){
+  .t-atelier .actions-home {grid-template-columns:1fr;gap:8px}
+  .t-atelier .salon-action {min-height:185px}
+  .t-atelier .gift-action {padding:12px 16px}
+  .t-atelier .gift-action strong {max-width:72%;font-size:25px;margin:0}
+  .t-atelier .gift-action>span:not(.gift-art) {display:none}
+  .t-atelier .gift-action b {margin:0;min-height:36px}
+  .t-atelier .gift-art {width:22%;top:12%;right:4%}
+  .t-atelier #results.cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .t-atelier #results .pick:has(img) {font-size:20px;text-indent:8px;padding-right:14px}
+}
