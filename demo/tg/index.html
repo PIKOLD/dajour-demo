@@ -411,7 +411,7 @@ body.t-svezh .live{background:#fff;color:#1e1a24}
 <div class="done" id="done"><div><div class="k"><svg viewBox="0 0 24 24"><path d="M7.5 15.5a3.5 3.5 0 1 1 3.2-4.9H21v3h-2v2h-3v-2h-5.3a3.5 3.5 0 0 1-3.2 1.9Z" fill="currentColor"/></svg></div><h3>Записано!</h3><p>Подтверждение — в чате</p></div></div>
 <div class="cta"><button id="cta" disabled>Выберите услугу</button></div>
 
-<script src="../assets/prices.js?v=5"></script>
+<script src="booking-services.js?v=1"></script>
 <script>
 const tg = window.Telegram && Telegram.WebApp, inTG = !!(tg && tg.initData);
 if (inTG) { tg.ready(); tg.expand(); tg.setHeaderColor('#160a07'); tg.setBackgroundColor('#160a07'); } else document.body.classList.add('web');
@@ -424,7 +424,6 @@ const tap = () => inTG && tg.HapticFeedback && tg.HapticFeedback.selectionChange
 const CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 
 /* услуги — в том же порядке, что у бота (id = порядковый номер с 1) */
-const SV = []; PRICES.forEach(c => c.g.forEach(g => g.s.forEach(([n, p, m]) => SV.push({ id: SV.length + 1, cat: c.c, group: g.n, name: n, price: p, minutes: m }))));
 const CATS = [...new Set(SV.map(s => s.cat))];
 const META = { 'Ногтевой сервис': ['Ногти', 'nails'], 'Парикмахерские услуги': ['Волосы', 'hair'], 'Макияж и причёски': ['Образ', 'makeup'], 'Ресницы и брови': ['Взгляд', 'brows'],
   'Массаж': ['Релакс', 'massage'], 'Косметология': ['Кожа', 'cosm'], 'Перманентный макияж': ['Перманент', 'lips'], 'Удаление тату и татуажа': ['Удаление тату', 'laser'] };
@@ -522,7 +521,7 @@ function showPrices(){
     row.querySelector('strong').textContent = service.name;
     row.querySelector('small').textContent = [query ? service.cat : null, dur(service.minutes)].filter(Boolean).join(' · ');
     row.querySelector('b').textContent = price(service.price);
-    row.querySelector('button').onclick = openBooking;
+    row.querySelector('button').onclick = () => openBooking(service.id);
     $('#results').append(row);
   }
   if(!rows.length)out.textContent='Попробуйте другое название услуги.';
@@ -550,13 +549,15 @@ function bindSvc(root) {
     setTimeout(() => pickSvc(+b.dataset.id), 160);
   });
 }
-function openBooking() {
-  const url = document.getElementById('book-online').href;
+function openBooking(serviceId) {
+  const target = new URL(document.getElementById('book-online').href);
+  if (serviceId) target.hash = '/combo/s' + serviceId;
+  const url = target.href;
   if (inTG && tg.openLink) tg.openLink(url);
   else location.assign(url);
 }
 document.getElementById('book-online').onclick = e => { e.preventDefault(); openBooking(); };
-function pickSvc() { tap(); openBooking(); }
+function pickSvc(id) { tap(); openBooking(id); }
 
 /* 2 — дни и время */
 function openDays() {
