@@ -103,7 +103,7 @@ function check() {
   if (s === 1 && !v.n) { (st.mode === 'svc' ? $('#svq') : $('#amt')).focus(); return false; }
   if (s === 2 && !st.rel) { shake($('#rels')); return false; }
   if (s === 2 && st.rel !== 'Себе' && !$('#to').value.trim()) { $('#to').focus(); shake($('#to')); return false; }
-  if (s === 4 && CH[st.ch][3] && !$('#contact').value.trim()) { $('#contact').focus(); shake($('#contact')); return false; }
+  if (s === 4 && CH[st.ch][3] && (!$('#contact').value.trim() || !$('#contact').checkValidity())) { $('#contact').focus(); shake($('#contact')); return false; }
   return true;
 }
 const shake = el => el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300 });
@@ -184,16 +184,18 @@ const SMS = '<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 
 const MAIL = '<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.3V17h16V7.3l-8 5.4-8-5.4ZM5.6 7 12 11.3 18.4 7H5.6Z"/></svg>';
 const GIFT = '<svg viewBox="0 0 24 24"><path d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1ZM9 7a1 1 0 1 1 2-.1V7H9Zm4 0v-.1A1 1 0 1 1 15 7h-2ZM4 13v6a1 1 0 0 0 1 1h6v-7H4Zm9 7h6a1 1 0 0 0 1-1v-6h-7v7Z"/></svg>';
 const CH = {
+  mail: ['По email', 'письмо со ссылкой', MAIL, 'name@example.com', 'Откроем письмо в вашей почте. Проверьте адрес и нажмите «Отправить».'],
   self: ['Подарю сам', 'ссылка на открытку', GIFT, '', 'Отправьте ссылку лично в любом мессенджере. Контакты получателя не нужны.'],
 };
 $('#chans').innerHTML = Object.entries(CH).map(([k, c]) => `<button data-v="${k}"${k === st.ch ? ' class="on"' : ''}>${c[2]}<span>${c[0]}<small>${c[1]}</small></span></button>`).join('');
 $$('#chans button').forEach(b => b.onclick = () => { st.ch = b.dataset.v; $$('#chans button').forEach(x => x.classList.toggle('on', x === b)); chanUI(); render(); });
-function chanUI() { const c = CH[st.ch]; $('#contactBox').style.display = c[3] ? '' : 'none'; $('#contact').placeholder = 'Куда отправить: ' + c[3]; $('#chNote').textContent = c[4]; $('#chNote').style.display = c[4] ? '' : 'none'; $('#when').style.display = c[3] ? '' : 'none'; $('#dt').style.display = c[3] ? '' : 'none'; }
+function chanUI() { const c = CH[st.ch]; $('#contactBox').style.display = c[3] ? '' : 'none'; $('#contact').placeholder = 'Куда отправить: ' + c[3]; $('#chNote').textContent = c[4]; $('#chNote').style.display = c[4] ? '' : 'none'; $('#contact').type = 'email'; $('#when').style.display = 'none'; $('#dt').style.display = 'none'; }
 $('#when').innerHTML = [['now', 'Сразу после оплаты'], ['ny', 'В новогоднюю ночь · 00:00'], ['date', 'Выбрать дату и время']].map(([k, t]) => `<button data-v="${k}"${k === st.when ? ' class="on"' : ''}>${t}</button>`).join('');
 $$('#when button').forEach(b => b.onclick = () => { st.when = b.dataset.v; $$('#when button').forEach(x => x.classList.toggle('on', x === b)); $('#dt').classList.toggle('on', st.when === 'date'); render(); });
 $('#dDate').min = new Date().toISOString().slice(0, 10); $('#dDate').value = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
 chanUI();
 function whenText() {
+  if (st.ch === 'mail') return 'из вашей почты';
   if (st.ch === 'self') return 'когда захотите';
   if (st.when === 'ny') return '1 января в 00:00';
   if (st.when === 'date') { const d = $('#dDate').value; return d ? new Date(d + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' в ' + $('#dTime').value : 'выберите дату'; }
@@ -239,6 +241,13 @@ function finish() {
   giftURL = link.href;
   $('#envCard').innerHTML = card(design(), v.text, v.svc, esc(gift.get('to')));
   $('#doneTxt').textContent = 'Ссылка готова. Отправьте её тому, кого хотите поздравить.';
+  const email = $('#emailGift');
+  email.style.display = st.ch === 'mail' ? '' : 'none';
+  if (st.ch === 'mail') {
+    const recipient = $('#contact').value.trim();
+    email.href = 'mailto:' + encodeURIComponent(recipient) + '?subject=' + encodeURIComponent('Для вас подарок от D’ajour') + '&body=' + encodeURIComponent('Откройте ваш подарочный конверт по ссылке:\n\n' + giftURL);
+    $('#doneTxt').textContent = 'Письмо для ' + recipient + ' готово. Откройте его в почте и нажмите «Отправить».';
+  }
   $('#giftLink').value = giftURL;
   $('#openGift').href = giftURL;
   $('#shareStatus').textContent = '';
