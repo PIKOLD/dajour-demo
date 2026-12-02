@@ -232,6 +232,8 @@ let giftURL = '';
 function finish() {
   const v = value();
   const gift = new URLSearchParams({design: st.d, value: v.text, svc: String(v.svc), to: $('#to').value.trim(), from: $('#from').value.trim(), wish: $('#wish').value.trim()});
+  gift.set('amount', String(v.n));
+  v.list.forEach(item => gift.append('item', item.n));
   const link = new URL(location.href);
   link.search = ''; link.hash = 'gift=' + gift.toString();
   giftURL = link.href;
@@ -269,11 +271,22 @@ if (location.hash.startsWith('#gift=')) {
   if (!d || !g.get('value')) {
     view.textContent = 'Ссылка на открытку повреждена. Попросите отправителя скопировать её ещё раз.';
   } else {
+    view.style.setProperty('--envelope', d.bg);
     $('#receivedName').textContent = g.get('to') || 'Для вас';
     $('#unwrap').onclick = () => {
       $('#unwrap').hidden = true;
       $('#unwrapped').hidden = false;
       $('#receivedCard').innerHTML = card(d, esc(g.get('value').slice(0,300)), g.get('svc') === '1', esc((g.get('to') || '').slice(0,24)));
+      const amount = Number(g.get('amount'));
+      $('#giftAmount').textContent = amount > 0 && Number.isFinite(amount) ? rub(amount) : g.get('value').slice(0,300);
+      const items = g.getAll('item');
+      $('#giftItems').hidden = !items.length;
+      for (const name of items) {
+        const li = document.createElement('li');
+        li.textContent = name;
+        $('#giftItems').append(li);
+      }
+      $('#giftAmount').focus({preventScroll:true});
       $('#dedication').textContent = (g.get('wish') || '').slice(0,140);
       $('#signature').textContent = g.get('from') ? 'От ' + g.get('from').slice(0,24) : '';
     };

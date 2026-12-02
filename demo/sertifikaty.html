@@ -11,7 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Forum&family=Cormorant+Garamond:ital,wght@1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=5">
 <link rel="stylesheet" href="assets/cert.css?v=5">
-<style>body.receiving>*:not(#received){display:none!important}#received{min-height:100svh;padding:12vh 20px;text-align:center;background:#281824;color:#fff4e5}#received h1{font:italic clamp(40px,7vw,76px) Georgia,serif;margin:22px auto;overflow-wrap:anywhere}#receivedCard{position:relative;aspect-ratio:1.6;max-width:430px;margin:24px auto}#receivedCard .gcard{width:100%;height:100%}#unwrapped{animation:open-letter .65s ease-out}#dedication{white-space:pre-wrap;overflow-wrap:anywhere;max-width:430px;margin:18px auto}#signature{overflow-wrap:anywhere}#received small{display:block;margin:24px auto}#received [hidden]{display:none!important}@keyframes open-letter{from{opacity:0;transform:translateY(20px)}}@media(prefers-reduced-motion:reduce){#unwrapped{animation:none}}</style></head>
+<style>body.receiving>*:not(#received){display:none!important}#received{min-height:100svh;padding:12vh 20px;text-align:center;background:#281824;color:#fff4e5}#received h1{font:italic clamp(40px,7vw,76px) Georgia,serif;margin:22px auto;overflow-wrap:anywhere}#receivedCard{position:relative;aspect-ratio:1.6;max-width:430px;margin:24px auto}#receivedCard .gcard{width:100%;height:100%}#unwrapped{animation:open-letter .65s ease-out}#dedication{white-space:pre-wrap;overflow-wrap:anywhere;max-width:430px;margin:18px auto}#signature{overflow-wrap:anywhere}#received small{display:block;margin:24px auto}#received [hidden]{display:none!important}@keyframes open-letter{from{opacity:0;transform:translateY(20px)}}@media(prefers-reduced-motion:reduce){#unwrapped{animation:none}}</style><link rel="stylesheet" href="assets/gift-letter.css">
+</head>
 <body data-page="cert" data-dark="1">
 
 <section class="wiz wallpaper" id="wiz">
@@ -119,9 +120,20 @@
   </div>
 </section>
 
-<section id="received" hidden><p>Дом D’ajour · Электронная открытка</p><h1 id="receivedName"></h1><button id="unwrap" class="btn gold">Открыть конверт</button><div id="unwrapped" hidden><div id="receivedCard"></div><p id="dedication"></p><p id="signature"></p></div><small>Демо-открытка. Оплатить ею услуги нельзя.</small></section>
+<section id="received" hidden>
+  <header class="gift-brand">Дом D’ajour <span>Пермь · Осинская, 8</span></header>
+  <div class="letter-shell"><p class="letter-label">Персональный подарок</p><h1 id="receivedName"></h1>
+    <button id="unwrap" type="button"><span class="envelope-face" aria-hidden="true"><i>D</i></span><b>Открыть конверт ↓</b></button>
+    <div id="unwrapped" hidden><div id="receivedCard"></div><article class="gift-letter">
+      <h2 id="giftAmount" tabindex="-1"></h2><ul id="giftItems" hidden></ul>
+      <p id="dedication"></p><p id="signature"></p>
+      <a href="https://app.arnica.pro/booking/booking?orgid=44585#/main">Посмотреть расписание салона ↗</a>
+    </article></div>
+    <small>Демонстрационная открытка · Оплатить ею услуги нельзя</small>
+  </div>
+</section>
 <script src="assets/prices.js?v=5"></script>
 <script src="assets/app.js?v=9"></script>
-<script src="assets/cert.js?v=self1"></script>
+<script src="assets/cert.js?v=letter2"></script>
 </body>
 </html>

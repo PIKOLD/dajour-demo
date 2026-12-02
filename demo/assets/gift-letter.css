@@ -1,0 +1,15 @@
+#received{padding:0 20px 32px;background:radial-gradient(ellipse at 50% 10%,#542b3d,#2e1725 55%,#1d131b);color:#fff4e5}
+.gift-brand{max-width:920px;margin:auto;padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff35;font:italic 25px Georgia,serif}.gift-brand span,.letter-label{font:12px/1.4 system-ui;letter-spacing:.09em}
+.letter-shell{max-width:810px;margin:clamp(32px,7vh,76px) auto 0}
+#received h1{margin:8px auto 24px;line-height:1.1}
+#unwrap{display:block;margin:auto;width:min(390px,90%);background:transparent;color:inherit;border:0;padding:0;cursor:pointer}
+.envelope-face{position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:1.7;background:var(--envelope);border-radius:8px;box-shadow:0 20px 46px #10071080;overflow:hidden}
+.envelope-face:before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 67%);background:linear-gradient(160deg,#ffffff70,#fff1);z-index:-1}
+.envelope-face i{margin-top:14%;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;font:italic 34px Georgia;color:#472937;background:linear-gradient(135deg,#fae3ae,#af8258,#eac998);border:3px double #846042;box-shadow:0 4px 8px #24112255}
+#unwrap b{display:inline-block;border-bottom:1px solid #c9aa91;padding:15px 4px 6px}
+#unwrapped{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:22px}
+#receivedCard{width:100%;margin:12px auto;filter:drop-shadow(0 12px 22px #170e1488)}
+.gift-letter{text-align:left;border-radius:4px;background:#f7efe2;color:#3d2530;padding:clamp(20px,4vw,38px);overflow-wrap:anywhere}
+.gift-letter h2{font:normal clamp(30px,5vw,48px)/1.1 Georgia,serif}.gift-letter ul{padding:12px 0 0 18px}.gift-letter li+li{margin-top:5px}
+.gift-letter #dedication{font:italic 21px/1.45 Georgia,serif}.gift-letter a{display:inline-block;color:#673443;margin-top:20px;text-underline-offset:4px}
+@media(max-width:660px){#unwrapped{grid-template-columns:minmax(0,1fr);gap:4px}.gift-letter{width:100%;max-width:430px;margin:auto}.gift-brand span{letter-spacing:0}}
