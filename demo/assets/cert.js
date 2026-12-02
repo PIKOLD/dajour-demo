@@ -73,7 +73,7 @@ const card = (d, val, svc, to) => `<div class="gcard${d.dark ? ' dark' : ''}${d.
 
 /* ================= СОСТОЯНИЕ ================= */
 const STEPS = ['Дизайн', 'Номинал', 'Кому', 'Поздравление', 'Отправка', 'Проверка'];
-const st = { step: 0, max: 0, cat: 'all', idx: 0, d: 'ny1', mode: 'sum', sum: 5000, svc: new Map(), rel: '', ch: 'tg', when: 'now', qty: 1, back: false };
+const st = { step: 0, max: 0, cat: 'all', idx: 0, d: 'ny1', mode: 'sum', sum: 5000, svc: new Map(), rel: '', ch: 'self', when: 'now', qty: 1, back: false };
 const esc = s => s.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;');
 const design = () => D.find(x => x.id === st.d);
 const list = () => st.cat === 'all' ? D : st.cat === 'anim' ? D.filter(d => d.anim) : D.filter(d => d.c === st.cat);
@@ -184,9 +184,7 @@ const SMS = '<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 
 const MAIL = '<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.3V17h16V7.3l-8 5.4-8-5.4ZM5.6 7 12 11.3 18.4 7H5.6Z"/></svg>';
 const GIFT = '<svg viewBox="0 0 24 24"><path d="M20 7h-2.2A3 3 0 0 0 12 4.4 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1ZM9 7a1 1 0 1 1 2-.1V7H9Zm4 0v-.1A1 1 0 1 1 15 7h-2ZM4 13v6a1 1 0 0 0 1 1h6v-7H4Zm9 7h6a1 1 0 0 0 1-1v-6h-7v7Z"/></svg>';
 const CH = {
-  tg: ['Telegram', 'получателю', IC.tg, '@username или телефон', ''], wa: ['WhatsApp', 'получателю', IC.wa, '+7 900 000-00-00', ''],
-  sms: ['SMS', 'получателю', SMS, '+7 900 000-00-00', ''], mail: ['E-mail', 'получателю', MAIL, 'name@mail.ru', ''],
-  self: ['Себе', 'на свою почту', GIFT, 'Ваш e-mail', 'Электронную открытку можно переслать получателю.'],
+  self: ['Подарю сам', 'ссылка на открытку', GIFT, '', 'Отправьте ссылку лично в любом мессенджере. Контакты получателя не нужны.'],
 };
 $('#chans').innerHTML = Object.entries(CH).map(([k, c]) => `<button data-v="${k}"${k === st.ch ? ' class="on"' : ''}>${c[2]}<span>${c[0]}<small>${c[1]}</small></span></button>`).join('');
 $$('#chans button').forEach(b => b.onclick = () => { st.ch = b.dataset.v; $$('#chans button').forEach(x => x.classList.toggle('on', x === b)); chanUI(); render(); });
@@ -196,7 +194,7 @@ $$('#when button').forEach(b => b.onclick = () => { st.when = b.dataset.v; $$('#
 $('#dDate').min = new Date().toISOString().slice(0, 10); $('#dDate').value = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
 chanUI();
 function whenText() {
-  if (st.ch === 'self') return 'вам, сразу после оплаты';
+  if (st.ch === 'self') return 'когда захотите';
   if (st.when === 'ny') return '1 января в 00:00';
   if (st.when === 'date') { const d = $('#dDate').value; return d ? new Date(d + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' в ' + $('#dTime').value : 'выберите дату'; }
   return 'сразу после оплаты';
@@ -213,13 +211,13 @@ function render() {
   const d = design(), v = value(), to = $('#to').value.trim(), from = $('#from').value.trim(), w = $('#wish').value.trim();
   $('#wcn').textContent = w.length;
   $('#front').innerHTML = card(d, v.text, v.svc, esc(to));
-  $('#back').innerHTML = `<div class="in"><div class="l"><h5>Ключ от Дома D'ajour</h5><div class="no">№ ${num}</div><div class="msgt">${w ? '«' + esc(w) + '»' : 'Здесь появится ваше пожелание'}</div>${from ? `<div class="sig">— ${esc(from)}</div>` : ''}<div class="ft2">${v.list.length ? esc(v.list.map(x => x.n).join(' · ')) + '<br>' : ''}Запишитесь и назовите номер · Пермь, Осинская, 8</div></div><div class="r"><div class="qr">${QR}</div><small>Покажите на ресепшен</small></div></div>`;
+  $('#back').innerHTML = `<div class="in"><div class="l"><h5>Ключ от Дома D'ajour</h5><div class="no">№ ${num}</div><div class="msgt">${w ? '«' + esc(w) + '»' : 'Здесь появится ваше пожелание'}</div>${from ? `<div class="sig">— ${esc(from)}</div>` : ''}<div class="ft2">${v.list.length ? esc(v.list.map(x => x.n).join(' · ')) + '<br>' : ''}Демонстрационная открытка · Пермь, Осинская, 8</div></div><div class="r"><div class="qr">${QR}</div><small>Образец</small></div></div>`;
   $('#svSum').textContent = v.svc ? (v.list.length ? `Выбрано: ${v.list.length} · ${rub(v.n)}` : 'Отметьте одну или несколько услуг') : '';
   const c = CH[st.ch];
   $('#rev').innerHTML = [[0, 'Открытка', d.n], [1, v.svc ? 'Услуги' : 'Номинал', v.svc ? v.list.map(x => x.n).join(', ') || '—' : rub(v.n)], [2, 'Кому', (st.rel ? st.rel + (to ? ' · ' + to : '') : '—')], [3, 'Пожелание', w || '—'], [4, 'Отправка', (c[3] ? c[0] + ' · ' + ($('#contact').value || '—') : c[0] + ' · ' + c[1]) + ', ' + whenText()]].map(([i, a, b]) => `<div><dt>${a}</dt><dd>${esc(String(b))}</dd><button data-i="${i}">Изменить</button></div>`).join('');
   $$('#rev button').forEach(b => b.onclick = () => go(+b.dataset.i));
   $('#qn').textContent = st.qty; $('#tot').textContent = v.n ? rub(v.n * st.qty) : '—';
-  if (st.step === 5) $('#next').textContent = 'Оплатить ' + rub(v.n * st.qty);
+  if (st.step === 5) $('#next').textContent = 'Создать ссылку';
   if (st.step === 0) $$('#cf .it .val').forEach(x => x.textContent = v.svc ? '' : v.text);
 }
 
@@ -230,16 +228,54 @@ $('#stage').addEventListener('pointerleave', () => tilt.style.transform = '');
 $('#flipb').onclick = () => { st.back = !st.back; one.classList.toggle('back', st.back); };
 
 /* ================= ФИНАЛ ================= */
+let giftURL = '';
 function finish() {
-  const v = value(), to = $('#to').value.trim(), c = CH[st.ch];
-  $('#envCard').innerHTML = card(design(), v.text, v.svc, esc(to));
-  $('#codes').innerHTML = Array.from({ length: st.qty }, (_, i) => `<span>${num.slice(0, -4)}${String(+num.slice(-4) + i).padStart(4, '0')}</span>`).join('');
-  $('#doneTxt').innerHTML = (to ? 'Получатель: ' + esc(to) + '. ' : '') + (c[3] ? `${st.qty > 1 ? 'Сертификаты придут' : 'Сертификат придёт'} в ${c[0]} — ${whenText()}.` : c[4]) + ` К оплате ${rub(v.n * st.qty)}.`;
-  const dn = $('#done'); dn.classList.toggle('on', false); void dn.offsetWidth; dn.classList.add('on');
-  $('#wiz').scrollIntoView({ behavior: 'smooth' });
+  const v = value();
+  const gift = new URLSearchParams({design: st.d, value: v.text, svc: String(v.svc), to: $('#to').value.trim(), from: $('#from').value.trim(), wish: $('#wish').value.trim()});
+  const link = new URL(location.href);
+  link.search = ''; link.hash = 'gift=' + gift.toString();
+  giftURL = link.href;
+  $('#envCard').innerHTML = card(design(), v.text, v.svc, esc(gift.get('to')));
+  $('#doneTxt').textContent = 'Ссылка готова. Отправьте её тому, кого хотите поздравить.';
+  $('#giftLink').value = giftURL;
+  $('#openGift').href = giftURL;
+  $('#shareStatus').textContent = '';
+  $('#done').classList.add('on');
+  $('#wiz').scrollIntoView({behavior:'smooth'});
 }
+$('#shareGift').onclick = async () => {
+  try {
+    if (!navigator.share) return copyGift();
+    await navigator.share({title:'Открытка D’ajour', url:giftURL});
+  } catch (e) { if(e.name !== 'AbortError') await copyGift(); }
+};
+async function copyGift(){
+  try { await navigator.clipboard.writeText(giftURL); $('#shareStatus').textContent='Ссылка скопирована'; }
+  catch { $('#giftLink').focus(); $('#giftLink').select(); $('#shareStatus').textContent='Скопируйте выделенную ссылку'; }
+}
+$('#copyGift').onclick = copyGift;
 $('#again').onclick = () => { $('#done').classList.toggle('on', false); st.max = 0; go(0); };
 
 drawCF(); setSum(5000); go(0);
 snow($('.wiz .snow'), 60);
 watch();
+
+if (location.hash.startsWith('#gift=')) {
+  const g = new URLSearchParams(location.hash.slice(6));
+  const d = D.find(item => item.id === g.get('design'));
+  document.body.classList.add('receiving');
+  const view = $('#received');
+  view.hidden = false;
+  if (!d || !g.get('value')) {
+    view.textContent = 'Ссылка на открытку повреждена. Попросите отправителя скопировать её ещё раз.';
+  } else {
+    $('#receivedName').textContent = g.get('to') || 'Для вас';
+    $('#unwrap').onclick = () => {
+      $('#unwrap').hidden = true;
+      $('#unwrapped').hidden = false;
+      $('#receivedCard').innerHTML = card(d, esc(g.get('value').slice(0,300)), g.get('svc') === '1', esc((g.get('to') || '').slice(0,24)));
+      $('#dedication').textContent = (g.get('wish') || '').slice(0,140);
+      $('#signature').textContent = g.get('from') ? 'От ' + g.get('from').slice(0,24) : '';
+    };
+  }
+}
