@@ -39,6 +39,18 @@ def send_service_link(chat, service):
     return send(chat, text, {'inline_keyboard': [[service_button(service, '📅 Выбрать дату и время')]]})
 
 
+def referenced_offer(text, previous):
+    if not re.search(r'\b(этот|эту|это|такой|такую|предложенный)\b', text.casefold()) or re.search(r'без|вместо|только|друг', text.casefold()):
+        return None
+
+    def key(value):
+        return ' '.join(re.findall(r'[а-яa-z0-9]+', value.casefold().replace('ё', 'е'))).removeprefix('образ ')
+
+    quoted = re.findall(r'[«"]([^»"]+)[»"]', previous)
+    offered = [s for s in BOOKABLE if key(s['name']) in {key(q) for q in quoted}]
+    return offered[0] if len(offered) == 1 else None
+
+
 def kb(rows):
     return {'inline_keyboard': [[BOOK_BUTTON if t == '📅 Записаться' else {'text': t[:60], 'callback_data': d} for t, d in r] for r in rows]}
 
@@ -288,7 +300,8 @@ def on_text(chat, text, contact=None):
     if intent == 'pm':
         send(chat, r['reply']); return pm_next(chat)
     if intent == 'book':
-        selected = BOOKABLE_BY_ID.get(str(r.get('service_id')))
+        previous = st['h'][-3]['text'] if len(st['h']) >= 3 and st['h'][-3]['role'] == 'assistant' else ''
+        selected = referenced_offer(text, previous) or BOOKABLE_BY_ID.get(str(r.get('service_id')))
         if not selected:
             query = str(r.get('query') or '').strip().casefold().replace('ё', 'е')
             matches = [s for s in BOOKABLE if s['name'].strip('• ').casefold().replace('ё', 'е') == query]
