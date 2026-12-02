@@ -13,3 +13,16 @@
 .gift-letter h2{font:normal clamp(30px,5vw,48px)/1.1 Georgia,serif}.gift-letter ul{padding:12px 0 0 18px}.gift-letter li+li{margin-top:5px}
 .gift-letter #dedication{font:italic 21px/1.45 Georgia,serif}.gift-letter a{display:inline-block;color:#673443;margin-top:20px;text-underline-offset:4px}
 @media(max-width:660px){#unwrapped{grid-template-columns:minmax(0,1fr);gap:4px}.gift-letter{width:100%;max-width:430px;margin:auto}.gift-brand span{letter-spacing:0}}
+/* The invitation rests inside an open, silk-lined presentation case. */
+#received{background:radial-gradient(ellipse at 16% 9%,#663746 0,transparent 48%),linear-gradient(118deg,#311825,#210f1a 64%,#412432)}
+#received .letter-shell{position:relative;padding:clamp(24px,4vw,52px) clamp(14px,4vw,46px);border:1px solid #b082755c;border-radius:3px 52px 3px 3px;background:linear-gradient(135deg,#ffffff08,#ffffff02 48%,#b77b700c);box-shadow:0 28px 80px #1009134a}
+#received .letter-label{font-size:11px;text-transform:uppercase;letter-spacing:.19em;color:#eac7b4}
+#received .envelope-face{transform:rotate(-3deg);transition:transform .45s ease,box-shadow .45s ease;box-shadow:0 18px 36px #1208127a,inset 0 0 0 1px #efd7bd85}
+#received .envelope-face:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(32deg,transparent 49.5%,#f2d5b05c 50%,transparent 50.5%) left bottom/51% 58% no-repeat,linear-gradient(-32deg,transparent 49.5%,#f2d5b05c 50%,transparent 50.5%) right bottom/51% 58% no-repeat}
+#unwrap:is(:hover,:focus-visible) .envelope-face{transform:rotate(0) translateY(-4px)}
+#unwrap b{margin-top:12px}
+#received .gift-letter{position:relative;background:linear-gradient(116deg,#fff7ea,#eedfcd);border-left:4px double #aa8271;box-shadow:0 12px 36px #12091345}
+#received #signature{font:italic 19px Georgia,serif;color:#754655}
+#received #receivedCard{transform:rotate(-2deg)}
+@media(max-width:660px){#received{padding-inline:12px}#received .letter-shell{margin-top:22px;border-radius:3px 32px 3px 3px}#received #receivedCard{width:96%}}
+@media(prefers-reduced-motion:reduce){#received .envelope-face{transition:none}}
