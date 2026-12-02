@@ -4,6 +4,7 @@
 Проверка без Telegram:  python bot.py --console
 """
 import html, json, re, sys, time, datetime as dt, urllib.parse
+from pathlib import Path
 from common import env, http, SALON, price_text
 from yclients import YClients
 from brain import Brain, find_services
@@ -15,7 +16,10 @@ BOT_LINK = ''                         # ссылка на бота для отк
 APP_KB = {'keyboard': [[{'text': '✨ Записаться онлайн', 'web_app': {'url': MINIAPP}}]], 'resize_keyboard': True, 'is_persistent': True}          # куда слать заявки на перманент и уведомления о записях
 yc = YClients()
 SERVICES = yc.services()
-brain = Brain(SERVICES)
+catalog_file = Path(__file__).resolve().parents[1] / 'demo/tg/booking-services.js'
+BOOKABLE = json.loads(catalog_file.read_text(encoding='utf-8').split('=', 1)[1].strip().removesuffix(';'))
+BOOKABLE_BY_ID = {str(s['id']): s for s in BOOKABLE}
+brain = Brain(BOOKABLE)
 CATS = list(dict.fromkeys(s['cat'] for s in SERVICES))
 WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
@@ -24,6 +28,16 @@ S = {}                                # состояние по чатам
 
 BOOK_BUTTON = {'text': '📅 Записаться онлайн', 'web_app': {'url': MINIAPP}}
 BOOK_MENU = {'inline_keyboard': [[BOOK_BUTTON]]}
+
+def service_button(service, label):
+    url = SALON['book_url'].split('#')[0] + '#/combo/s' + str(service['id'])
+    return {'text': label, 'url': url}
+
+
+def send_service_link(chat, service):
+    text = f"<b>{esc(service['name'])}</b> · {price_text(service['price'])}. Выберите удобную дату и время."
+    return send(chat, text, {'inline_keyboard': [[service_button(service, '📅 Выбрать дату и время')]]})
+
 
 def kb(rows):
     return {'inline_keyboard': [[BOOK_BUTTON if t == '📅 Записаться' else {'text': t[:60], 'callback_data': d} for t, d in r] for r in rows]}
@@ -274,7 +288,18 @@ def on_text(chat, text, contact=None):
     if intent == 'pm':
         send(chat, r['reply']); return pm_next(chat)
     if intent == 'book':
-        return send(chat, esc(r.get('reply') or 'Выберите удобное время.'), BOOK_MENU)
+        selected = BOOKABLE_BY_ID.get(str(r.get('service_id')))
+        if not selected:
+            query = str(r.get('query') or '').strip().casefold().replace('ё', 'е')
+            matches = [s for s in BOOKABLE if s['name'].strip('• ').casefold().replace('ё', 'е') == query]
+            selected = matches[0] if len(matches) == 1 else None
+        if selected:
+            return send_service_link(chat, selected)
+        choices = find_services(BOOKABLE, r.get('query') or text, 4)
+        if choices:
+            buttons = [[service_button(s, s['name'])] for s in choices]
+            return send(chat, 'Для какой процедуры показать время?', {'inline_keyboard': buttons})
+        return send(chat, 'Какую процедуру вы выбрали? Открою её расписание.')
     if intent == 'human':
         return send(chat, f'{r.get("reply", "")}\n📞 {SALON["phone"]}\n{SALON["messengers"]}')
     send(chat, esc(r.get('reply') or 'Чем могу помочь?'))
